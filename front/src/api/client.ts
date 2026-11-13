@@ -1,93 +1,80 @@
-import axios from 'axios'
-import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
-import { useAuthStore } from '@/stores/auth'
+import axios from "axios";
+import type { InternalAxiosRequestConfig } from "axios";
+import { useAuthStore } from "@/stores/auth";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
   timeout: 30_000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { "Content-Type": "application/json" },
   withCredentials: true, // send cookies (refresh token)
-})
+});
 
-// ─── Request Interceptor ─────────────────────────────────────────────────────
-apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    // Attach access token from auth store
-    const authStore = useAuthStore()
-    if (authStore.accessToken) {
-      config.headers.Authorization = `Bearer ${authStore.accessToken}`
-    }
-    return config
-  },
-  (error) => Promise.reject(error),
-)
+// Auth endpoints must never trigger the "refresh and retry" flow,
+// otherwise a failed login/refresh/logout could loop forever.
+const AUTH_PATHS = [
+  "/api/auth/login",
+  "/api/auth/register",
+  "/api/auth/refresh",
+  "/api/auth/logout",
+  "/api/auth/forgot-password",
+  "/api/auth/reset-password",
+];
 
-// Track refresh state to avoid parallel refresh storms
-let isRefreshing = false
-let failedQueue: Array<{
-  resolve: (token: string) => void
-  reject: (error: unknown) => void
-}> = []
-
-function processQueue(error: unknown, token: string | null = null) {
-  failedQueue.forEach((p) => {
-    if (error) {
-      p.reject(error)
-    } else {
-      p.resolve(token!)
-    }
-  })
-  failedQueue = []
+function isAuthRequest(url?: string): boolean {
+  return !!url && AUTH_PATHS.some((p) => url.includes(p));
 }
 
-// ─── Response Interceptor ────────────────────────────────────────────────────
-apiClient.interceptors.response.use(
-  (response: AxiosResponse) => response,
-  async (error) => {
-    const originalRequest = error.config
+type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
-    // 401 Unauthorized → try to refresh the access token
+// ─── Request: attach the access token ─────────────────────────────────────────
+apiClient.interceptors.request.use((config) => {
+  const authStore = useAuthStore();
+  if (authStore.accessToken) {
+    config.headers.Authorization = `Bearer ${authStore.accessToken}`;
+  }
+  return config;
+});
+
+// ─── Response: refresh once on 401, share one refresh between requests ────────
+let refreshPromise: Promise<string> | null = null;
+
+function refreshOnce(): Promise<string> {
+  if (!refreshPromise) {
+    refreshPromise = useAuthStore()
+      .refreshAccessToken()
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const original = error.config as RetriableConfig | undefined;
+
     if (
       error.response?.status === 401 &&
-      !originalRequest._retry &&
-      originalRequest.url !== '/api/auth/refresh'
+      original &&
+      !original._retry &&
+      !isAuthRequest(original.url)
     ) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject })
-        })
-          .then((token) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`
-            return apiClient(originalRequest)
-          })
-          .catch((err) => Promise.reject(err))
-      }
-
-      originalRequest._retry = true
-      isRefreshing = true
-
+      original._retry = true;
       try {
-        const authStore = useAuthStore()
-        const newToken = await authStore.refreshAccessToken()
-        processQueue(null, newToken)
-        originalRequest.headers.Authorization = `Bearer ${newToken}`
-        return apiClient(originalRequest)
+        const token = await refreshOnce();
+        original.headers.Authorization = `Bearer ${token}`;
+        return apiClient(original);
       } catch (refreshError) {
-        processQueue(refreshError, null)
-        const authStore = useAuthStore()
-        authStore.logout()
-        return Promise.reject(refreshError)
-      } finally {
-        isRefreshing = false
+        await useAuthStore().logout();
+        return Promise.reject(refreshError);
       }
     }
 
-    return Promise.reject(error)
+    return Promise.reject(error);
   },
-)
+);
 
-export default apiClient
+export default apiClient;

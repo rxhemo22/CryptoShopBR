@@ -1,10 +1,12 @@
-import type { Request, Response, NextFunction } from 'express';
-import mongoose from 'mongoose';
-import { ZodError } from 'zod';
-import { JsonWebTokenError, TokenExpiredError } from 'jsonwebtoken';
-import { logger } from '../config/logger.js';
-import { env } from '../config/env.js';
-import { error } from '../utils/response.js';
+import type { Request, Response, NextFunction } from "express";
+import mongoose from "mongoose";
+import { ZodError } from "zod";
+import jwt from "jsonwebtoken";
+
+const { JsonWebTokenError, TokenExpiredError } = jwt;
+import { logger } from "../config/logger.js";
+import { env } from "../config/env.js";
+import { error } from "../utils/response.js";
 
 interface MongoError extends Error {
   code?: number;
@@ -17,7 +19,7 @@ export function errorHandler(
   res: Response,
   _next: NextFunction,
 ): void {
-  logger.error('[ErrorHandler]', {
+  logger.error("[ErrorHandler]", {
     message: err.message,
     stack: env.isProduction ? undefined : err.stack,
     path: req.path,
@@ -30,7 +32,7 @@ export function errorHandler(
       field: e.path,
       message: e.message,
     }));
-    error(res, 'Validation failed', 400, errors);
+    error(res, "Validation failed", 400, errors);
     return;
   }
 
@@ -44,29 +46,31 @@ export function errorHandler(
   const mongoErr = err as MongoError;
   if (mongoErr.code === 11000 && mongoErr.keyValue) {
     const field = Object.keys(mongoErr.keyValue)[0];
-    error(res, `${field} already exists`, 409, [{ field, message: `${field} must be unique` }]);
+    error(res, `${field} already exists`, 409, [
+      { field, message: `${field} must be unique` },
+    ]);
     return;
   }
 
   // JWT expired
   if (err instanceof TokenExpiredError) {
-    error(res, 'Token has expired', 401);
+    error(res, "Token has expired", 401);
     return;
   }
 
   // JWT invalid
   if (err instanceof JsonWebTokenError) {
-    error(res, 'Invalid token', 401);
+    error(res, "Invalid token", 401);
     return;
   }
 
   // Zod validation error
   if (err instanceof ZodError) {
     const errors = err.errors.map((e) => ({
-      field: e.path.join('.'),
+      field: e.path.join("."),
       message: e.message,
     }));
-    error(res, 'Validation failed', 400, errors);
+    error(res, "Validation failed", 400, errors);
     return;
   }
 
@@ -75,8 +79,8 @@ export function errorHandler(
   const statusCode = httpErr.status ?? httpErr.statusCode ?? 500;
   const message =
     statusCode === 500 && env.isProduction
-      ? 'Internal server error'
-      : err.message || 'Internal server error';
+      ? "Internal server error"
+      : err.message || "Internal server error";
 
   error(res, message, statusCode);
 }

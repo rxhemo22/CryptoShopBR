@@ -1,139 +1,139 @@
-import { format, formatDistanceToNow, parseISO } from 'date-fns'
-import type { OrderStatus, PaymentStatus } from '@/types/models'
+import { format, formatDistanceToNow, parseISO } from "date-fns";
+import type { OrderStatus, PaymentStatus } from "@/types/models";
 
-// ─── Price Formatting ─────────────────────────────────────────────────────────
+// ─── Price ────────────────────────────────────────────────────────────────────
 
-/**
- * Format cents as a currency string.
- * e.g. formatPrice(1999) → '$19.99'
- */
-export function formatPrice(cents: number, currency = 'USD', locale = 'en-US'): string {
+/** Cents to currency string. formatPrice(1999) → '$19.99' */
+export function formatPrice(
+  cents: number,
+  currency = "USD",
+  locale = "en-US",
+): string {
   return new Intl.NumberFormat(locale, {
-    style: 'currency',
+    style: "currency",
     currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(cents / 100)
+  }).format(cents / 100);
 }
 
-/**
- * Format a price range.
- * e.g. formatPriceRange(1000, 5000) → '$10.00 – $50.00'
- */
-export function formatPriceRange(minCents: number, maxCents: number, currency = 'USD'): string {
-  if (minCents === maxCents) return formatPrice(minCents, currency)
-  return `${formatPrice(minCents, currency)} – ${formatPrice(maxCents, currency)}`
+/** formatPriceRange(1000, 5000) → '$10.00 – $50.00' */
+export function formatPriceRange(
+  minCents: number,
+  maxCents: number,
+  currency = "USD",
+): string {
+  if (minCents === maxCents) return formatPrice(minCents, currency);
+  return `${formatPrice(minCents, currency)} – ${formatPrice(maxCents, currency)}`;
 }
 
-// ─── Date Formatting ──────────────────────────────────────────────────────────
+/** Percentage discount between compare-at and current price, rounded. */
+export function discountPercent(
+  compareAtCents: number,
+  priceCents: number,
+): number {
+  if (compareAtCents <= 0 || priceCents >= compareAtCents) return 0;
+  return Math.round(((compareAtCents - priceCents) / compareAtCents) * 100);
+}
 
-/**
- * Format an ISO date string.
- * e.g. formatDate('2024-01-15T10:30:00Z') → 'Jan 15, 2024'
- */
-export function formatDate(dateString: string, pattern = 'MMM d, yyyy'): string {
+// ─── Dates ────────────────────────────────────────────────────────────────────
+
+/** formatDate('2024-01-15T10:30:00Z') → 'Jan 15, 2024' */
+export function formatDate(
+  dateString: string,
+  pattern = "MMM d, yyyy",
+): string {
   try {
-    return format(parseISO(dateString), pattern)
+    return format(parseISO(dateString), pattern);
   } catch {
-    return dateString
+    return dateString;
   }
 }
 
-/**
- * Format a date as relative time.
- * e.g. '2 hours ago', '3 days ago'
- */
+/** '2 hours ago', '3 days ago' */
 export function formatRelativeDate(dateString: string): string {
   try {
-    return formatDistanceToNow(parseISO(dateString), { addSuffix: true })
+    return formatDistanceToNow(parseISO(dateString), { addSuffix: true });
   } catch {
-    return dateString
+    return dateString;
   }
 }
 
-/**
- * Format a date with time.
- * e.g. 'Jan 15, 2024 at 10:30 AM'
- */
+/** 'Jan 15, 2024 at 10:30 AM' */
 export function formatDateTime(dateString: string): string {
-  return formatDate(dateString, "MMM d, yyyy 'at' h:mm a")
+  return formatDate(dateString, "MMM d, yyyy 'at' h:mm a");
 }
 
-// ─── Order Status Formatting ──────────────────────────────────────────────────
+// ─── Order status ─────────────────────────────────────────────────────────────
 
 const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: 'Pending',
-  payment_pending: 'Awaiting Payment',
-  paid: 'Paid',
-  processing: 'Processing',
-  shipped: 'Shipped',
-  delivered: 'Delivered',
-  cancelled: 'Cancelled',
-  refunded: 'Refunded',
-}
+  pending: "Pending",
+  payment_pending: "Awaiting payment",
+  paid: "Paid",
+  processing: "Processing",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+  refunded: "Refunded",
+};
 
-const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
-  pending: 'gray',
-  payment_pending: 'yellow',
-  paid: 'blue',
-  processing: 'indigo',
-  shipped: 'purple',
-  delivered: 'green',
-  cancelled: 'red',
-  refunded: 'orange',
-}
+const ORDER_STATUS_TONES: Record<OrderStatus, string> = {
+  pending: "neutral",
+  payment_pending: "warning",
+  paid: "info",
+  processing: "info",
+  shipped: "info",
+  delivered: "success",
+  cancelled: "danger",
+  refunded: "warning",
+};
 
 export function formatOrderStatus(status: OrderStatus): string {
-  return ORDER_STATUS_LABELS[status] ?? status
+  return ORDER_STATUS_LABELS[status] ?? status;
 }
 
-export function getOrderStatusColor(status: OrderStatus): string {
-  return ORDER_STATUS_COLORS[status] ?? 'gray'
+/** Returns a BaseBadge tone: neutral | info | success | warning | danger */
+export function getOrderStatusTone(status: OrderStatus): string {
+  return ORDER_STATUS_TONES[status] ?? "neutral";
 }
 
-// ─── Payment Status Formatting ────────────────────────────────────────────────
+// ─── Payment status ───────────────────────────────────────────────────────────
 
 const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
-  new: 'Created',
-  pending: 'Pending',
-  confirmed: 'Confirmed',
-  failed: 'Failed',
-  expired: 'Expired',
-  cancelled: 'Cancelled',
-  resolved: 'Resolved',
-}
+  created: "Created",
+  pending: "Waiting for payment",
+  paid: "Paid",
+  failed: "Failed",
+  expired: "Expired",
+  cancelled: "Cancelled",
+  refunded: "Refunded",
+};
 
-const PAYMENT_STATUS_COLORS: Record<PaymentStatus, string> = {
-  new: 'gray',
-  pending: 'yellow',
-  confirmed: 'green',
-  failed: 'red',
-  expired: 'red',
-  cancelled: 'red',
-  resolved: 'green',
-}
+const PAYMENT_STATUS_TONES: Record<PaymentStatus, string> = {
+  created: "neutral",
+  pending: "warning",
+  paid: "success",
+  failed: "danger",
+  expired: "danger",
+  cancelled: "danger",
+  refunded: "warning",
+};
 
 export function formatPaymentStatus(status: PaymentStatus): string {
-  return PAYMENT_STATUS_LABELS[status] ?? status
+  return PAYMENT_STATUS_LABELS[status] ?? status;
 }
 
-export function getPaymentStatusColor(status: PaymentStatus): string {
-  return PAYMENT_STATUS_COLORS[status] ?? 'gray'
+export function getPaymentStatusTone(status: PaymentStatus): string {
+  return PAYMENT_STATUS_TONES[status] ?? "neutral";
 }
 
-// ─── Text Utilities ───────────────────────────────────────────────────────────
+// ─── Text ─────────────────────────────────────────────────────────────────────
 
-/**
- * Truncate a string to a max length with ellipsis.
- */
 export function truncate(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text
-  return text.slice(0, maxLength).trimEnd() + '…'
+  if (text.length <= maxLength) return text;
+  return text.slice(0, maxLength).trimEnd() + "…";
 }
 
-/**
- * Capitalize the first letter of a string.
- */
 export function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

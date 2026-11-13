@@ -1,2 +1,6 @@
-<template><div class="view"><h1>OrderDetailView</h1><p>Coming soon.</p></div></template>
-
+<template>
+  <div class="view container">
+    <h1>Order detail</h1>
+    <p>Coming soon.</p>
+  </div>
+</template>
