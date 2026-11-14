@@ -23,6 +23,7 @@ const CheckoutSuccessView = () => import("@/views/CheckoutSuccessView.vue");
 const AccountView = () => import("@/views/AccountView.vue");
 const OrdersView = () => import("@/views/account/OrdersView.vue");
 const OrderDetailView = () => import("@/views/account/OrderDetailView.vue");
+const ReturnRequestView = () => import("@/views/account/ReturnRequestView.vue");
 const LoginView = () => import("@/views/auth/LoginView.vue");
 const RegisterView = () => import("@/views/auth/RegisterView.vue");
 const ForgotPasswordView = () => import("@/views/auth/ForgotPasswordView.vue");
@@ -33,10 +34,13 @@ const NotFoundView = () => import("@/views/NotFoundView.vue");
 const AdminLayout = () => import("@/views/admin/AdminLayout.vue");
 const AdminDashboard = () => import("@/views/admin/AdminDashboard.vue");
 const AdminProducts = () => import("@/views/admin/AdminProducts.vue");
+const AdminProductForm = () => import("@/views/admin/AdminProductForm.vue");
+const AdminInventory = () => import("@/views/admin/AdminInventory.vue");
 const AdminOrders = () => import("@/views/admin/AdminOrders.vue");
-const AdminCustomers = () => import("@/views/admin/AdminCustomers.vue");
+const AdminOrderDetail = () => import("@/views/admin/AdminOrderDetail.vue");
+const AdminPayments = () => import("@/views/admin/AdminPayments.vue");
 const AdminReturns = () => import("@/views/admin/AdminReturns.vue");
-const AdminAnalytics = () => import("@/views/admin/AdminAnalytics.vue");
+const AdminCustomers = () => import("@/views/admin/AdminCustomers.vue");
 const AdminSettings = () => import("@/views/admin/AdminSettings.vue");
 
 const routes: RouteRecordRaw[] = [
@@ -86,6 +90,12 @@ const routes: RouteRecordRaw[] = [
     component: OrderDetailView,
     meta: { requiresAuth: true, title: "Order" },
   },
+  {
+    path: "/account/orders/:id/return",
+    name: "account-order-return",
+    component: ReturnRequestView,
+    meta: { requiresAuth: true, title: "Request a return" },
+  },
 
   // ─── Auth ────────────────────────────────────────────────────────────────
   {
@@ -121,10 +131,26 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: "", name: "admin", component: AdminDashboard },
       { path: "products", name: "admin-products", component: AdminProducts },
+      {
+        path: "products/new",
+        name: "admin-product-new",
+        component: AdminProductForm,
+      },
+      {
+        path: "products/:id/edit",
+        name: "admin-product-edit",
+        component: AdminProductForm,
+      },
+      { path: "inventory", name: "admin-inventory", component: AdminInventory },
       { path: "orders", name: "admin-orders", component: AdminOrders },
-      { path: "customers", name: "admin-customers", component: AdminCustomers },
+      {
+        path: "orders/:id",
+        name: "admin-order-detail",
+        component: AdminOrderDetail,
+      },
+      { path: "payments", name: "admin-payments", component: AdminPayments },
       { path: "returns", name: "admin-returns", component: AdminReturns },
-      { path: "analytics", name: "admin-analytics", component: AdminAnalytics },
+      { path: "customers", name: "admin-customers", component: AdminCustomers },
       { path: "settings", name: "admin-settings", component: AdminSettings },
     ],
   },
@@ -151,10 +177,8 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const authStore = useAuthStore();
 
-  // Load the user if we have a token but no user yet
-  if (authStore.accessToken && !authStore.user) {
-    await authStore.loadUser();
-  }
+  // Restore the session once on first navigation
+  await authStore.init();
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     return { name: "login", query: { redirect: to.fullPath } };

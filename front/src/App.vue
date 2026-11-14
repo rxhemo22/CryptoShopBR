@@ -5,6 +5,7 @@ import { useUiStore } from "@/stores/ui";
 import AppHeader from "@/components/layout/AppHeader.vue";
 import AppFooter from "@/components/layout/AppFooter.vue";
 import ToastHost from "@/components/ui/ToastHost.vue";
+import CartDrawer from '@/components/cart/CartDrawer.vue'
 
 const uiStore = useUiStore();
 const { isLoading, loadingMessage } = storeToRefs(uiStore);
