@@ -1,49 +1,37 @@
-import { Router } from 'express';
-import type { Request, Response } from 'express';
-import { authLimiter } from '../middleware/rateLimiter.js';
-import { authenticateToken } from '../middleware/auth.js';
+import { createHash, timingSafeEqual } from "crypto";
+import { Router } from "express";
+import jwt, { type SignOptions } from "jsonwebtoken";
+import { env } from "../config/env.js";
+import { requireAdmin } from "../middleware/auth.js";
+import { loginLimiter } from "../middleware/rateLimiter.js";
+import { error, success } from "../utils/response.js";
 
 const router = Router();
 
-// POST /api/auth/register
-router.post('/register', authLimiter, async (req: Request, res: Response) => {
-  // TODO: Implement in auth worker phase
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
+function safeEqual(a: string, b: string): boolean {
+  const ha = createHash("sha256").update(a).digest();
+  const hb = createHash("sha256").update(b).digest();
+  return timingSafeEqual(ha, hb);
+}
+
+// POST /api/auth/login  { password }  ->  { success, data: { token } }
+router.post("/login", loginLimiter, (req, res) => {
+  const password =
+    typeof req.body?.password === "string" ? req.body.password : "";
+  if (!password || !safeEqual(password, env.ADMIN_PASSWORD)) {
+    error(res, "Wrong password.", 401);
+    return;
+  }
+  const token = jwt.sign({ role: "admin" }, env.JWT_SECRET, {
+    algorithm: "HS256",
+    expiresIn: env.TOKEN_EXPIRES_IN as SignOptions["expiresIn"],
+  });
+  success(res, { token });
 });
 
-// POST /api/auth/login
-router.post('/login', authLimiter, async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
-});
-
-// POST /api/auth/logout
-router.post('/logout', authenticateToken, async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
-});
-
-// POST /api/auth/refresh
-router.post('/refresh', async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
-});
-
-// POST /api/auth/forgot-password
-router.post('/forgot-password', authLimiter, async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
-});
-
-// POST /api/auth/reset-password
-router.post('/reset-password', authLimiter, async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
-});
-
-// GET /api/auth/verify-email/:token
-router.get('/verify-email/:token', async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
-});
-
-// GET /api/auth/me
-router.get('/me', authenticateToken, async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
+// GET /api/auth/me  -> 200 if the token is still valid (used to restore a session)
+router.get("/me", requireAdmin, (_req, res) => {
+  success(res, { role: "admin" });
 });
 
 export default router;

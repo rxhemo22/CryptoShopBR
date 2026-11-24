@@ -1,33 +1,33 @@
-import { Router } from 'express';
-import type { Request, Response } from 'express';
-import { authenticateToken, optionalAuth } from '../middleware/auth.js';
-import { requireAdmin } from '../middleware/admin.js';
+import { Router } from "express";
+import { Product, toDto } from "../models/Product.js";
+import { normalize } from "../utils/text.js";
+import { error, success } from "../utils/response.js";
 
 const router = Router();
 
-// GET /api/products — List/search products (public)
-router.get('/', optionalAuth, async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
+// GET /api/products?q=word  ->  visible products, newest first
+router.get("/", async (req, res) => {
+  const q = typeof req.query.q === "string" ? req.query.q : "";
+  const tokens = normalize(q).split(/\s+/).filter(Boolean);
+  const list = await Product.find({ visible: true }).sort({ createdAt: -1 });
+  const matches = list.filter((p) => {
+    const haystack = normalize(`${p.name} ${p.description}`);
+    return tokens.every((t) => haystack.includes(t));
+  });
+  success(res, matches.map(toDto));
 });
 
-// GET /api/products/:slug — Get product by slug (public)
-router.get('/:slug', optionalAuth, async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
-});
-
-// POST /api/products — Create product (admin)
-router.post('/', authenticateToken, requireAdmin, async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
-});
-
-// PUT /api/products/:id — Update product (admin)
-router.put('/:id', authenticateToken, requireAdmin, async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
-});
-
-// DELETE /api/products/:id — Delete product (admin)
-router.delete('/:id', authenticateToken, requireAdmin, async (req: Request, res: Response) => {
-  res.status(501).json({ success: false, message: 'Not yet implemented' });
+// GET /api/products/:slug
+router.get("/:slug", async (req, res) => {
+  const product = await Product.findOne({
+    slug: String(req.params.slug),
+    visible: true,
+  });
+  if (!product) {
+    error(res, "Product not found", 404);
+    return;
+  }
+  success(res, toDto(product));
 });
 
 export default router;

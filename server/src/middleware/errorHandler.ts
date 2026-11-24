@@ -1,32 +1,33 @@
-import type { Request, Response, NextFunction } from "express";
+import type { NextFunction, Request, Response } from "express";
 import mongoose from "mongoose";
-import { ZodError } from "zod";
-import jwt from "jsonwebtoken";
-
-const { JsonWebTokenError, TokenExpiredError } = jwt;
-import { logger } from "../config/logger.js";
+import multer from "multer";
 import { env } from "../config/env.js";
+import { logger } from "../config/logger.js";
 import { error } from "../utils/response.js";
 
-interface MongoError extends Error {
-  code?: number;
-  keyValue?: Record<string, unknown>;
+interface HttpLikeError extends Error {
+  status?: number;
+  statusCode?: number;
+  code?: number | string;
 }
 
 export function errorHandler(
-  err: Error,
+  err: HttpLikeError,
   req: Request,
   res: Response,
   _next: NextFunction,
 ): void {
-  logger.error("[ErrorHandler]", {
-    message: err.message,
-    stack: env.isProduction ? undefined : err.stack,
-    path: req.path,
-    method: req.method,
-  });
+  if (err instanceof multer.MulterError) {
+    error(
+      res,
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Image is too large (max 8 MB)."
+        : "Upload failed.",
+      400,
+    );
+    return;
+  }
 
-  // Mongoose ValidationError
   if (err instanceof mongoose.Error.ValidationError) {
     const errors = Object.values(err.errors).map((e) => ({
       field: e.path,
@@ -36,51 +37,31 @@ export function errorHandler(
     return;
   }
 
-  // Mongoose CastError (bad ObjectId)
   if (err instanceof mongoose.Error.CastError) {
     error(res, `Invalid value for field: ${err.path}`, 400);
     return;
   }
 
-  // MongoDB duplicate key
-  const mongoErr = err as MongoError;
-  if (mongoErr.code === 11000 && mongoErr.keyValue) {
-    const field = Object.keys(mongoErr.keyValue)[0];
-    error(res, `${field} already exists`, 409, [
-      { field, message: `${field} must be unique` },
-    ]);
+  if (err.code === 11000) {
+    error(res, "That value already exists.", 409);
     return;
   }
 
-  // JWT expired
-  if (err instanceof TokenExpiredError) {
-    error(res, "Token has expired", 401);
-    return;
+  const status = err.status ?? err.statusCode ?? 500;
+  const safeStatus = status >= 400 && status < 600 ? status : 500;
+
+  if (safeStatus >= 500) {
+    logger.error("[ErrorHandler]", {
+      message: err.message,
+      stack: err.stack,
+      path: req.path,
+      method: req.method,
+    });
   }
 
-  // JWT invalid
-  if (err instanceof JsonWebTokenError) {
-    error(res, "Invalid token", 401);
-    return;
-  }
-
-  // Zod validation error
-  if (err instanceof ZodError) {
-    const errors = err.errors.map((e) => ({
-      field: e.path.join("."),
-      message: e.message,
-    }));
-    error(res, "Validation failed", 400, errors);
-    return;
-  }
-
-  // Generic HTTP error (has status code)
-  const httpErr = err as Error & { status?: number; statusCode?: number };
-  const statusCode = httpErr.status ?? httpErr.statusCode ?? 500;
   const message =
-    statusCode === 500 && env.isProduction
-      ? "Internal server error"
-      : err.message || "Internal server error";
-
-  error(res, message, statusCode);
+    safeStatus < 500 || !env.isProduction
+      ? err.message
+      : "Internal server error";
+  error(res, message, safeStatus);
 }

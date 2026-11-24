@@ -1,139 +1,46 @@
-import { format, formatDistanceToNow, parseISO } from "date-fns";
-import type { OrderStatus, PaymentStatus } from "@/types/models";
-
-// ─── Price ────────────────────────────────────────────────────────────────────
-
-/** Cents to currency string. formatPrice(1999) → '$19.99' */
-export function formatPrice(
-  cents: number,
-  currency = "USD",
-  locale = "en-US",
-): string {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(cents / 100);
-}
-
-/** formatPriceRange(1000, 5000) → '$10.00 – $50.00' */
-export function formatPriceRange(
-  minCents: number,
-  maxCents: number,
-  currency = "USD",
-): string {
-  if (minCents === maxCents) return formatPrice(minCents, currency);
-  return `${formatPrice(minCents, currency)} – ${formatPrice(maxCents, currency)}`;
-}
-
-/** Percentage discount between compare-at and current price, rounded. */
-export function discountPercent(
-  compareAtCents: number,
-  priceCents: number,
-): number {
-  if (compareAtCents <= 0 || priceCents >= compareAtCents) return 0;
-  return Math.round(((compareAtCents - priceCents) / compareAtCents) * 100);
-}
-
-// ─── Dates ────────────────────────────────────────────────────────────────────
-
-/** formatDate('2024-01-15T10:30:00Z') → 'Jan 15, 2024' */
-export function formatDate(
-  dateString: string,
-  pattern = "MMM d, yyyy",
-): string {
+export function formatPrice(cents: number, currency = 'USD'): string {
   try {
-    return format(parseISO(dateString), pattern);
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(cents / 100)
   } catch {
-    return dateString;
+    return `${(cents / 100).toFixed(2)} ${currency}`
   }
 }
 
-/** '2 hours ago', '3 days ago' */
-export function formatRelativeDate(dateString: string): string {
-  try {
-    return formatDistanceToNow(parseISO(dateString), { addSuffix: true });
-  } catch {
-    return dateString;
-  }
+/** Accepts "12,50", "12.5", "$12" (be liberal in what you accept). */
+export function parsePriceToCents(input: string): number | null {
+  const cleaned = input.replace(/,/g, '.').replace(/[^0-9.]/g, '')
+  if (!cleaned) return null
+  const n = Number(cleaned)
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null
 }
 
-/** 'Jan 15, 2024 at 10:30 AM' */
-export function formatDateTime(dateString: string): string {
-  return formatDate(dateString, "MMM d, yyyy 'at' h:mm a");
+export function centsToInput(cents: number): string {
+  return (cents / 100).toFixed(2)
 }
 
-// ─── Order status ─────────────────────────────────────────────────────────────
-
-const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: "Pending",
-  payment_pending: "Awaiting payment",
-  paid: "Paid",
-  processing: "Processing",
-  shipped: "Shipped",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-  refunded: "Refunded",
-};
-
-const ORDER_STATUS_TONES: Record<OrderStatus, string> = {
-  pending: "neutral",
-  payment_pending: "warning",
-  paid: "info",
-  processing: "info",
-  shipped: "info",
-  delivered: "success",
-  cancelled: "danger",
-  refunded: "warning",
-};
-
-export function formatOrderStatus(status: OrderStatus): string {
-  return ORDER_STATUS_LABELS[status] ?? status;
+export function slugify(text: string): string {
+  return normalize(text)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
 }
 
-/** Returns a BaseBadge tone: neutral | info | success | warning | danger */
-export function getOrderStatusTone(status: OrderStatus): string {
-  return ORDER_STATUS_TONES[status] ?? "neutral";
+export function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
 }
 
-// ─── Payment status ───────────────────────────────────────────────────────────
-
-const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
-  created: "Created",
-  pending: "Waiting for payment",
-  paid: "Paid",
-  failed: "Failed",
-  expired: "Expired",
-  cancelled: "Cancelled",
-  refunded: "Refunded",
-};
-
-const PAYMENT_STATUS_TONES: Record<PaymentStatus, string> = {
-  created: "neutral",
-  pending: "warning",
-  paid: "success",
-  failed: "danger",
-  expired: "danger",
-  cancelled: "danger",
-  refunded: "warning",
-};
-
-export function formatPaymentStatus(status: PaymentStatus): string {
-  return PAYMENT_STATUS_LABELS[status] ?? status;
+/** Only allow our own data URLs, https images or same-site paths. */
+export function safeImageSrc(src: string): string {
+  return /^(data:image\/(jpeg|png|webp|gif);base64,|https:\/\/|\/)/.test(src) ? src : ''
 }
 
-export function getPaymentStatusTone(status: PaymentStatus): string {
-  return PAYMENT_STATUS_TONES[status] ?? "neutral";
-}
-
-// ─── Text ─────────────────────────────────────────────────────────────────────
-
-export function truncate(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength).trimEnd() + "…";
-}
-
-export function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+export function contactHref(contact: string, productName: string): string {
+  const c = contact.trim()
+  if (!c) return ''
+  if (/^https?:\/\//i.test(c)) return c
+  if (c.includes('@')) return `mailto:${c}?subject=${encodeURIComponent('Question about ' + productName)}`
+  return `tel:${c.replace(/[^+\d]/g, '')}`
 }

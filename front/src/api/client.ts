@@ -1,80 +1,77 @@
-import axios from "axios";
-import type { InternalAxiosRequestConfig } from "axios";
-import { useAuthStore } from "@/stores/auth";
+import { ref } from 'vue'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
+const KEY = 'admin-token'
 
-const apiClient = axios.create({
-  baseURL: BASE_URL,
-  timeout: 30_000,
-  headers: { "Content-Type": "application/json" },
-  withCredentials: true, // send cookies (refresh token)
-});
-
-// Auth endpoints must never trigger the "refresh and retry" flow,
-// otherwise a failed login/refresh/logout could loop forever.
-const AUTH_PATHS = [
-  "/api/auth/login",
-  "/api/auth/register",
-  "/api/auth/refresh",
-  "/api/auth/logout",
-  "/api/auth/forgot-password",
-  "/api/auth/reset-password",
-];
-
-function isAuthRequest(url?: string): boolean {
-  return !!url && AUTH_PATHS.some((p) => url.includes(p));
+function readToken(): string | null {
+  try {
+    return sessionStorage.getItem(KEY)
+  } catch {
+    return null
+  }
 }
 
-type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+/** Admin token, kept for the browser session only. */
+export const token = ref<string | null>(readToken())
 
-// ─── Request: attach the access token ─────────────────────────────────────────
-apiClient.interceptors.request.use((config) => {
-  const authStore = useAuthStore();
-  if (authStore.accessToken) {
-    config.headers.Authorization = `Bearer ${authStore.accessToken}`;
+export function setToken(value: string | null): void {
+  token.value = value
+  try {
+    if (value) sessionStorage.setItem(KEY, value)
+    else sessionStorage.removeItem(KEY)
+  } catch {
+    /* storage blocked: the token still lives in memory */
   }
-  return config;
-});
-
-// ─── Response: refresh once on 401, share one refresh between requests ────────
-let refreshPromise: Promise<string> | null = null;
-
-function refreshOnce(): Promise<string> {
-  if (!refreshPromise) {
-    refreshPromise = useAuthStore()
-      .refreshAccessToken()
-      .finally(() => {
-        refreshPromise = null;
-      });
-  }
-  return refreshPromise;
 }
 
-apiClient.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const original = error.config as RetriableConfig | undefined;
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
 
-    if (
-      error.response?.status === 401 &&
-      original &&
-      !original._retry &&
-      !isAuthRequest(original.url)
-    ) {
-      original._retry = true;
-      try {
-        const token = await refreshOnce();
-        original.headers.Authorization = `Bearer ${token}`;
-        return apiClient(original);
-      } catch (refreshError) {
-        await useAuthStore().logout();
-        return Promise.reject(refreshError);
-      }
-    }
+export function errorMessage(e: unknown, fallback = 'Something went wrong.'): string {
+  return e instanceof Error && e.message ? e.message : fallback
+}
 
-    return Promise.reject(error);
-  },
-);
+interface Envelope {
+  success?: boolean
+  data?: unknown
+  message?: string
+}
 
-export default apiClient;
+export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {}
+  if (token.value) headers.Authorization = `Bearer ${token.value}`
+
+  let payload: BodyInit | undefined
+  if (body instanceof FormData) {
+    payload = body
+  } else if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    payload = JSON.stringify(body)
+  }
+
+  let res: Response
+  try {
+    res = await fetch(`/api${path}`, { method, headers, body: payload })
+  } catch {
+    throw new ApiError('Cannot reach the server. Is it running?', 0)
+  }
+
+  let json: Envelope | null = null
+  try {
+    json = (await res.json()) as Envelope
+  } catch {
+    /* not JSON */
+  }
+
+  if (!res.ok || !json?.success) {
+    if (res.status === 401 && token.value && path !== '/auth/login') setToken(null)
+    throw new ApiError(json?.message ?? `Request failed (${res.status})`, res.status)
+  }
+  return json.data as T
+}

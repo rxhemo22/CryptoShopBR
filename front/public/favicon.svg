@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Leaf">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fcf74"/>
+      <stop offset="1" stop-color="#4f9a4a"/>
+    </linearGradient>
+    <g id="lf" stroke="#2b1a10" stroke-width="1.1" stroke-linejoin="round">
+      <path vector-effect="non-scaling-stroke" fill="url(#g)"
+        d="M0 0L-.10-.10L-.20-.12L-.15-.24L-.24-.28L-.17-.40L-.24-.46L-.15-.58L-.18-.66L-.08-.78L0-1L.08-.78L.18-.66L.15-.58L.24-.46L.17-.40L.24-.28L.15-.24L.20-.12L.10-.10Z"/>
+    </g>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#5c3d2b"/>
+  <circle cx="52" cy="12" r="4.5" fill="#a9d6ee"/>
+  <use href="#lf" transform="translate(32 42) rotate(-108) scale(15)"/>
+  <use href="#lf" transform="translate(32 42) rotate(108) scale(15)"/>
+  <use href="#lf" transform="translate(32 42) rotate(-72) scale(21)"/>
+  <use href="#lf" transform="translate(32 42) rotate(72) scale(21)"/>
+  <use href="#lf" transform="translate(32 42) rotate(-38) scale(26)"/>
+  <use href="#lf" transform="translate(32 42) rotate(38) scale(26)"/>
+  <use href="#lf" transform="translate(32 42) scale(30)"/>
+  <circle cx="32" cy="38" r="9" fill="url(#g)" stroke="#2b1a10" stroke-width="1.1"/>
+  <circle cx="28.6" cy="36" r="2.4" fill="#fff"/>
+  <circle cx="35.4" cy="36" r="2.4" fill="#fff"/>
+  <circle cx="29" cy="36.4" r="1.1" fill="#2b1a10"/>
+  <circle cx="35" cy="36.4" r="1.1" fill="#2b1a10"/>
+  <path d="M26.5 32.5L30.5 34.4M37.5 32.5L33.5 34.4M28 41Q32 44.5 36 41" fill="none" stroke="#2b1a10" stroke-width="1.2" stroke-linecap="round"/>
+</svg>
