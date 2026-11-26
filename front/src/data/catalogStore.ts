@@ -5,7 +5,9 @@ import type { Product, ProductInput, SiteSettings } from '@/types/models'
 import { normalize } from '@/utils/format'
 
 export const MAX_PRODUCTS = 20
-const DEFAULT_SETTINGS: SiteSettings = { storeName: 'Your Store', tagline: '', currency: 'USD', contact: '' }
+const DEFAULT_SETTINGS: SiteSettings = {
+  storeName: 'TCA Store', tagline: '', currency: 'GBP', contact: '', shippingCents: 0, paymentInstructions: '',
+}
 
 export const catalog = reactive({
   products: [] as Product[],

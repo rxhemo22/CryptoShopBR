@@ -24,3 +24,26 @@ export const loginLimiter = rateLimit({
     message: "Too many login attempts, please try again later.",
   },
 });
+/** Placing orders: 20 per hour per IP. */
+export const orderLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many orders from this connection. Please try again later.",
+  },
+});
+
+/** Order lookups: 30 per 15 minutes per IP (stops guessing order numbers). */
+export const lookupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many lookups, please try again later.",
+  },
+});

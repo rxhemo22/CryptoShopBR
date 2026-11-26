@@ -15,6 +15,9 @@ import healthRouter from "./routes/health.js";
 import imagesRouter from "./routes/images.js";
 import productsRouter from "./routes/products.js";
 import settingsRouter from "./routes/settings.js";
+import { requireAdmin } from "./middleware/auth.js";
+import adminOrdersRouter from "./routes/adminOrders.js";
+import ordersRouter from "./routes/orders.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // store/server/src or store/server/dist  ->  store/front/dist
@@ -57,6 +60,8 @@ app.use("/api/auth", authRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/images", imagesRouter);
+app.use("/api/orders", ordersRouter);
+app.use("/api/admin/orders", requireAdmin, adminOrdersRouter);
 app.use("/api/admin", adminRouter);
 
 // ---- built frontend (only when front/dist exists) ----

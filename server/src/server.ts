@@ -2,6 +2,7 @@ import app from "./app.js";
 import { connectDB } from "./config/database.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
+import { expireStale } from "./services/orders.js";
 
 async function main(): Promise<void> {
   await connectDB();
@@ -12,6 +13,16 @@ async function main(): Promise<void> {
     );
     logger.info(`[Server] Health: ${env.BACKEND_URL}/api/health`);
   });
+  // Every 5 minutes: cancel unpaid orders that ran out of time and return their stock.
+  const expiryTimer = setInterval(
+    () => {
+      expireStale().catch((err) =>
+        logger.error("[Orders] Expiry job failed", { error: err }),
+      );
+    },
+    5 * 60 * 1000,
+  );
+  expiryTimer.unref();
 
   // database.ts closes MongoDB on the same signals; the process exits once both are done.
   const shutdown = (signal: string): void => {

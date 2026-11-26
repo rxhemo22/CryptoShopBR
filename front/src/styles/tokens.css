@@ -1,34 +1,52 @@
 :root {
-    --brown-900: #3b2418;
-    --brown-700: #5c3d2b;
-    --brown-500: #8a6248;
-    --brown-300: #c4a58b;
-    --cream-50: #fffaf0;
-    --cream-100: #faf3e6;
-    --cream-200: #f0e4cc;
-    --cream-300: #e3d2b2;
-    --blue-100: #e0f1fa;
-    --blue-300: #a9d6ee;
-    --blue-600: #4b8fb3;
-    --clay: #a8472f;
+    color-scheme: dark;
 
-    --bg: var(--cream-100);
-    --surface: var(--cream-50);
-    --text: var(--brown-900);
-    --muted: var(--brown-500);
-    --line: var(--cream-300);
+    /* ---- Surfaces ---- */
+    --bg: #0a0e17;
+    /* page */
+    --bg-deep: #070a11;
+    /* footer, menus */
+    --surface: #0f1522;
+    /* cards, panels */
+    --surface-2: #151c2c;
+    /* raised / hover */
 
+    /* ---- Lines ---- */
+    --line: rgba(255, 255, 255, 0.1);
+    --line-gold: rgba(201, 162, 39, 0.3);
+
+    /* ---- Text ---- */
+    --text: #f5efe6;
+    --muted: #aab1bf;
+
+    /* ---- Accent ---- */
+    --gold: #c9a227;
+    --gold-hi: #e3bd45;
+    --gold-lo: #a8841a;
+    --on-gold: #15110a;
+    /* text on gold buttons */
+
+    /* ---- Status ---- */
+    --red: #b3262b;
+    /* Admin button, destructive actions */
+    --red-hi: #c8323a;
+    --danger-text: #ff8f87;
+    --ok: #3ecf8e;
+
+    /* ---- Shape and depth ---- */
     --radius: 16px;
-    --shadow-1: 0 1px 0 rgba(59, 36, 24, 0.06), 0 2px 6px rgba(59, 36, 24, 0.08);
-    --shadow-2: 0 1px 0 rgba(59, 36, 24, 0.08), 0 8px 18px rgba(59, 36, 24, 0.14), 0 18px 36px rgba(59, 36, 24, 0.08);
+    --radius-sm: 10px;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+    --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.45), 0 20px 50px rgba(0, 0, 0, 0.5);
 
-    /* slow in & slow out, and a springy overshoot for follow-through */
+    /* ---- Motion (calm and short) ---- */
     --ease: cubic-bezier(0.22, 0.9, 0.28, 1);
-    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    /* snappy timing: everything under ~320ms */
     --t-fast: 120ms;
-    --t-base: 200ms;
-    --t-slow: 320ms;
+    --t-base: 220ms;
+    --t-slow: 420ms;
 
-    --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    /* ---- Fonts ---- */
+    --font-display: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif;
+    --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }

@@ -151,20 +151,28 @@ async function toggleVisible(id: string, e: Event) {
 
 // ---- settings ----
 const s = reactive({ ...catalog.settings })
+const shipping = ref('0.00')
 watch(
   () => catalog.settings,
-  (v) => Object.assign(s, v),
+  (v) => {
+    Object.assign(s, v)
+    shipping.value = centsToInput(v.shippingCents)
+  },
   { immediate: true },
 )
 
 async function submitSettings() {
   const currency = s.currency.trim().toUpperCase()
   if (!/^[A-Z]{3}$/.test(currency)) return flash('Currency must be a 3-letter code, like USD or EUR.', 'err')
+  const shippingCents = parsePriceToCents(shipping.value.trim() || '0')
+  if (shippingCents === null) return flash('Shipping must be a number, like 5.00.', 'err')
   const res = await saveSettings({
-    storeName: s.storeName.trim() || 'Your Store',
+    storeName: s.storeName.trim() || 'TCA Store',
     tagline: s.tagline.trim(),
     currency,
     contact: s.contact.trim(),
+    shippingCents,
+    paymentInstructions: s.paymentInstructions.trim(),
   })
   flash(res.ok ? 'Settings saved \u2713' : res.error, res.ok ? 'ok' : 'err')
 }
@@ -199,6 +207,7 @@ onBeforeUnmount(() => {
         <h1>Your products ({{ catalog.products.length }}/{{ MAX_PRODUCTS }})</h1>
         <div class="row-actions">
           <button class="btn btn-blue" type="button" @click="openNew">+ Add product</button>
+          <RouterLink class="btn btn-ghost" to="/admin/orders">Orders</RouterLink>
           <RouterLink class="btn btn-ghost" to="/">View site</RouterLink>
           <button class="btn btn-ghost" type="button" @click="doLogout">Log out</button>
         </div>
@@ -317,6 +326,19 @@ onBeforeUnmount(() => {
             <label for="s-contact">Contact (email, phone or link)</label>
             <input id="s-contact" v-model="s.contact" type="text" maxlength="120" />
           </div>
+        </div>
+        <div class="field">
+          <label for="s-ship">Shipping fee ({{ s.currency }})</label>
+          <input id="s-ship" v-model="shipping" type="text" inputmode="decimal" placeholder="5.00" />
+        </div>
+        <div class="field">
+          <label for="s-pay">How to pay (your wallet addresses)</label>
+          <textarea
+            id="s-pay"
+            v-model="s.paymentInstructions"
+            maxlength="1000"
+            placeholder="BTC: bc1...&#10;USDT (TRC20): T..."
+          ></textarea>
         </div>
         <button class="btn" type="submit">Save settings</button>
       </form>

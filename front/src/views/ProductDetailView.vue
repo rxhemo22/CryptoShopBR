@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { catalog, getBySlug, refresh } from '@/data/catalogStore'
+import { addToCart } from '@/data/cartStore'
 import { isAdmin } from '@/data/adminSession'
 import { contactHref, formatPrice, safeImageSrc } from '@/utils/format'
 
@@ -12,9 +13,19 @@ const product = computed(() => {
 })
 const href = computed(() => (product.value ? contactHref(catalog.settings.contact, product.value.name) : ''))
 
+const feedback = ref('')
+let timer: ReturnType<typeof setTimeout> | undefined
+function add() {
+  if (!product.value) return
+  feedback.value = addToCart(product.value) ? 'Added to cart \u2713' : 'That is all we have in stock'
+  clearTimeout(timer)
+  timer = setTimeout(() => (feedback.value = ''), 2200)
+}
+
 onMounted(() => {
   void refresh()
 })
+onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
@@ -47,7 +58,12 @@ onMounted(() => {
         <p v-else-if="product.stock <= 3" class="muted">Only {{ product.stock }} left</p>
         <p v-else class="muted">In stock</p>
         <p class="desc">{{ product.description }}</p>
-        <a v-if="href" class="btn" :href="href">Ask about this item</a>
+        <div class="row-actions">
+          <button v-if="product.stock > 0" class="btn" type="button" @click="add">Add to cart</button>
+          <RouterLink v-if="feedback" to="/cart" class="btn btn-blue">View cart</RouterLink>
+          <a v-if="href" class="btn btn-ghost" :href="href">Ask about this item</a>
+        </div>
+        <p v-if="feedback" class="muted" role="status">{{ feedback }}</p>
       </div>
     </article>
   </section>

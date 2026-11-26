@@ -5,6 +5,8 @@ export interface SettingsDto {
   tagline: string;
   currency: string;
   contact: string;
+  shippingCents: number;
+  paymentInstructions: string;
 }
 
 const settingsSchema = new Schema({
@@ -13,6 +15,8 @@ const settingsSchema = new Schema({
   tagline: String,
   currency: String,
   contact: String,
+  shippingCents: Number,
+  paymentInstructions: String,
 });
 
 const Settings = model("Settings", settingsSchema);
@@ -20,10 +24,12 @@ const Settings = model("Settings", settingsSchema);
 export async function getSettings(): Promise<SettingsDto> {
   const s = await Settings.findOne({ key: "main" }).lean();
   return {
-    storeName: s?.storeName || "Your Store",
+    storeName: s?.storeName || "TCA Store",
     tagline: s?.tagline ?? "",
-    currency: s?.currency || "USD",
+    currency: s?.currency || 'GBP',
     contact: s?.contact ?? "",
+    shippingCents: s?.shippingCents ?? 0,
+    paymentInstructions: s?.paymentInstructions ?? "",
   };
 }
 

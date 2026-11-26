@@ -224,7 +224,6 @@ router.post("/images", upload.single("image"), async (req, res) => {
 
 // ---- settings -------------------------------------------------------------
 
-// PUT /api/admin/settings
 router.put("/settings", async (req, res) => {
   const b = (req.body ?? {}) as Record<string, unknown>;
   const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -232,8 +231,15 @@ router.put("/settings", async (req, res) => {
   const tagline = text(b.tagline);
   const currency = text(b.currency).toUpperCase();
   const contact = text(b.contact);
+  const paymentInstructions = text(b.paymentInstructions);
+  const shippingCents = b.shippingCents === undefined ? 0 : b.shippingCents;
 
-  if (storeName.length > 40 || tagline.length > 100 || contact.length > 120) {
+  if (
+    storeName.length > 40 ||
+    tagline.length > 100 ||
+    contact.length > 120 ||
+    paymentInstructions.length > 1000
+  ) {
     error(res, "One of the fields is too long.", 400);
     return;
   }
@@ -241,15 +247,25 @@ router.put("/settings", async (req, res) => {
     error(res, "Currency must be a 3-letter code, like USD or EUR.", 400);
     return;
   }
+  if (
+    typeof shippingCents !== "number" ||
+    !Number.isInteger(shippingCents) ||
+    shippingCents < 0 ||
+    shippingCents > 10_000_000
+  ) {
+    error(res, "Shipping fee must be a whole number of cents.", 400);
+    return;
+  }
   success(
     res,
     await saveSettings({
-      storeName: storeName || "Your Store",
+      storeName: storeName || "TCA Store",
       tagline,
       currency,
       contact,
+      shippingCents,
+      paymentInstructions,
     }),
   );
 });
-
 export default router;
