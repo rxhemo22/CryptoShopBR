@@ -17,9 +17,14 @@ const form = reactive({
   postalCode: '',
   country: '',
   note: '',
+  accepted: false,
 })
 const error = ref('')
 const sending = ref(false)
+
+// One key per checkout visit: a double click or a retry after a dropped connection can never create two orders.
+const idempotencyKey =
+  globalThis.crypto?.randomUUID?.() ?? `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`
 
 const shipping = computed(() => catalog.settings.shippingCents)
 const total = computed(() => subtotalCents.value + shipping.value)
@@ -36,21 +41,26 @@ async function submit() {
   if (!f.city.trim()) return (error.value = 'Please enter your city.')
   if (!f.postalCode.trim()) return (error.value = 'Please enter your postal code.')
   if (!f.country.trim()) return (error.value = 'Please enter your country.')
+  if (!f.accepted) return (error.value = 'Please accept the terms and the privacy policy to continue.')
 
   error.value = ''
   sending.value = true
   try {
-    const order = await placeOrder({
-      items: cartItems.value.map((i) => ({ productId: i.product.id, qty: i.qty })),
-      customer: { name: f.name.trim(), email, phone: f.phone.trim() },
-      address: {
-        line1: f.line1.trim(),
-        city: f.city.trim(),
-        postalCode: f.postalCode.trim(),
-        country: f.country.trim(),
+    const order = await placeOrder(
+      {
+        items: cartItems.value.map((i) => ({ productId: i.product.id, qty: i.qty })),
+        customer: { name: f.name.trim(), email, phone: f.phone.trim() },
+        address: {
+          line1: f.line1.trim(),
+          city: f.city.trim(),
+          postalCode: f.postalCode.trim(),
+          country: f.country.trim(),
+        },
+        note: f.note.trim(),
+        acceptedTerms: true,
       },
-      note: f.note.trim(),
-    })
+      idempotencyKey,
+    )
     rememberOrder(order.orderNumber, email)
     clearCart()
     void refresh() // stock changed
@@ -71,7 +81,7 @@ async function submit() {
 
     <div v-if="cartItems.length === 0" class="empty">
       <h2>Your cart is empty</h2>
-      <RouterLink to="/" class="btn btn-blue">Browse products</RouterLink>
+      <RouterLink to="/" class="btn btn-gold">Browse products</RouterLink>
     </div>
 
     <div v-else class="layout-2">
@@ -108,7 +118,7 @@ async function submit() {
             <input id="c-city" v-model="form.city" type="text" maxlength="60" autocomplete="address-level2" />
           </div>
           <div class="field">
-            <label for="c-zip">Postal code</label>
+            <label for="c-zip">Postcode</label>
             <input id="c-zip" v-model="form.postalCode" type="text" maxlength="20" autocomplete="postal-code" />
           </div>
         </div>
@@ -120,9 +130,22 @@ async function submit() {
           <label for="c-note">Note (optional)</label>
           <textarea id="c-note" v-model="form.note" maxlength="500"></textarea>
         </div>
+
+        <label class="check consent">
+          <input v-model="form.accepted" type="checkbox" />
+          <span>
+            I agree to the <RouterLink to="/terms" target="_blank">terms</RouterLink> and have read the
+            <RouterLink to="/privacy" target="_blank">privacy policy</RouterLink>.
+          </span>
+        </label>
+
         <p v-if="error" class="error" role="alert">{{ error }}</p>
-        <button class="btn" type="submit" :disabled="sending">{{ sending ? 'Placing order…' : 'Place order' }}</button>
-        <p class="muted">You will pay in crypto on the next page. Your stock is held for 24 hours.</p>
+        <button class="btn btn-gold" type="submit" :disabled="sending">
+          {{ sending ? 'Placing order…' : 'Place order' }}
+        </button>
+        <p class="muted small">
+          Your items are held for 24 hours while you pay. You can cancel an unpaid order yourself from its order page.
+        </p>
       </form>
 
       <aside class="panel">
@@ -139,7 +162,7 @@ async function submit() {
             <span>Total</span><span>{{ money(total) }}</span>
           </div>
         </div>
-        <p class="muted">The final amount is calculated again by the server.</p>
+        <p class="muted small">The final amount is calculated again by the server.</p>
       </aside>
     </div>
   </section>

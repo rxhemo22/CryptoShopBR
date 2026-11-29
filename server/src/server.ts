@@ -3,6 +3,7 @@ import { connectDB } from "./config/database.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { expireStale } from "./services/orders.js";
+import { deleteOrphanImages } from "./services/images.js";
 
 async function main(): Promise<void> {
   await connectDB();
@@ -23,6 +24,16 @@ async function main(): Promise<void> {
     5 * 60 * 1000,
   );
   expiryTimer.unref();
+  // Every hour: delete uploaded photos that no product uses any more.
+  const imageTimer = setInterval(
+    () => {
+      deleteOrphanImages().catch((err) =>
+        logger.error("[Images] Cleanup failed", { error: err }),
+      );
+    },
+    60 * 60 * 1000,
+  );
+  imageTimer.unref();
 
   // database.ts closes MongoDB on the same signals; the process exits once both are done.
   const shutdown = (signal: string): void => {

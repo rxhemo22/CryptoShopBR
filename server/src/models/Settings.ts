@@ -1,4 +1,5 @@
 import { Schema, model } from "mongoose";
+import { normalizeHome, type HomeContent } from "../utils/homeContent.js";
 
 export interface SettingsDto {
   storeName: string;
@@ -7,6 +8,7 @@ export interface SettingsDto {
   contact: string;
   shippingCents: number;
   paymentInstructions: string;
+  home: HomeContent;
 }
 
 const settingsSchema = new Schema({
@@ -17,6 +19,7 @@ const settingsSchema = new Schema({
   contact: String,
   shippingCents: Number,
   paymentInstructions: String,
+  home: Schema.Types.Mixed,
 });
 
 const Settings = model("Settings", settingsSchema);
@@ -26,10 +29,11 @@ export async function getSettings(): Promise<SettingsDto> {
   return {
     storeName: s?.storeName || "TCA Store",
     tagline: s?.tagline ?? "",
-    currency: s?.currency || 'GBP',
+    currency: s?.currency || "GBP",
     contact: s?.contact ?? "",
     shippingCents: s?.shippingCents ?? 0,
     paymentInstructions: s?.paymentInstructions ?? "",
+    home: normalizeHome(s?.home),
   };
 }
 

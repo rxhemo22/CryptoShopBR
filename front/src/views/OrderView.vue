@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { errorMessage } from '@/api/client'
 import { catalog } from '@/data/catalogStore'
-import { lookupOrder, recallOrder } from '@/data/OrdersApi'
+import { cancelOrder, lookupOrder, recallOrder } from '@/data/OrdersApi'
 import type { Order, OrderStatus } from '@/types/models'
 import { contactHref, formatPrice } from '@/utils/format'
 
@@ -47,6 +47,19 @@ onMounted(() => {
     void find()
   }
 })
+async function cancel() {
+  if (!order.value || loading.value) return
+  if (!window.confirm('Cancel this order? Your items go back on sale and this cannot be undone.')) return
+  loading.value = true
+  error.value = ''
+  try {
+    order.value = await cancelOrder(order.value.orderNumber, order.value.customer.email)
+  } catch (e) {
+    error.value = errorMessage(e, 'Could not cancel the order.')
+  } finally {
+    loading.value = false
+  }
+}
 </script>
 
 <template>
@@ -83,8 +96,10 @@ onMounted(() => {
           Pay before {{ new Date(order.expiresAt).toLocaleString() }}, or the order is cancelled automatically. After
           paying, contact us with your order number and the transaction ID.
         </p>
-        <a v-if="contact" class="btn btn-blue" :href="contact">Contact us</a>
+        <a v-if="contact" class="btn btn-gold" :href="contact">Contact us</a>
+        <button class="btn btn-ghost" type="button" :disabled="loading" @click="cancel">Cancel this order</button>
       </div>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
 
       <div class="panel">
         <h3>Items</h3>
@@ -115,7 +130,7 @@ onMounted(() => {
       <div class="row-actions">
         <button class="btn btn-ghost" type="button" :disabled="loading" @click="find">Refresh status</button>
         <button class="btn btn-ghost" type="button" @click="order = null">Check another order</button>
-        <RouterLink to="/" class="btn btn-blue">Back to shop</RouterLink>
+        <RouterLink to="/" class="btn-gold">Back to shop</RouterLink>
       </div>
     </template>
   </section>

@@ -3,8 +3,9 @@ import multer from "multer";
 import sharp from "sharp";
 import { requireAdmin } from "../middleware/auth.js";
 import { Image } from "../models/Image.js";
-import { MAX_PRODUCTS, Product, toDto } from "../models/Product.js";
-import { saveSettings } from "../models/Settings.js";
+import { Product, toDto } from "../models/Product.js";
+import { getSettings, saveSettings } from "../models/Settings.js";
+import { parseHome, type HomeContent } from "../utils/homeContent.js";
 import { created, error, success } from "../utils/response.js";
 import { slugify, uniqueSlug } from "../utils/slugify.js";
 import { imageIdFromUrl, isObjectId } from "../utils/text.js";
@@ -19,27 +20,26 @@ const upload = multer({
 
 // ---- helpers --------------------------------------------------------------
 
-type Parsed =
-  | {
-      ok: true;
-      value: {
-        name: string;
-        description: string;
-        priceCents: number;
-        stock: number;
-        image: string;
-        visible: boolean;
-      };
-    }
-  | { ok: false; error: string };
+interface ProductFields {
+  name: string;
+  description: string;
+  category: string;
+  priceCents: number;
+  stock: number;
+  image: string;
+  visible: boolean;
+}
+
+type Parsed = { ok: true; value: ProductFields } | { ok: false; error: string };
 
 /** Whitelists fields, so nothing unexpected can be written to the database. */
 function parseProduct(input: unknown): Parsed {
   const b = (input ?? {}) as Record<string, unknown>;
 
   const name = typeof b.name === "string" ? b.name.trim() : "";
-  if (!name || name.length > 80)
+  if (!name || name.length > 80) {
     return { ok: false, error: "Name is required (max 80 characters)." };
+  }
 
   const description = b.description === undefined ? "" : b.description;
   if (typeof description !== "string" || description.length > 2000) {
@@ -47,6 +47,11 @@ function parseProduct(input: unknown): Parsed {
       ok: false,
       error: "Description must be text up to 2000 characters.",
     };
+  }
+
+  const category = b.category === undefined ? "" : b.category;
+  if (typeof category !== "string" || category.trim().length > 40) {
+    return { ok: false, error: "Category must be text up to 40 characters." };
   }
 
   const { priceCents, stock } = b;
@@ -76,14 +81,16 @@ function parseProduct(input: unknown): Parsed {
   }
 
   const visible = b.visible === undefined ? true : b.visible;
-  if (typeof visible !== "boolean")
+  if (typeof visible !== "boolean") {
     return { ok: false, error: "Visible must be true or false." };
+  }
 
   return {
     ok: true,
     value: {
       name,
       description: description.trim(),
+      category: category.trim(),
       priceCents,
       stock,
       image,
@@ -102,6 +109,20 @@ async function removeImage(url: string): Promise<void> {
   if (id) await Image.deleteOne({ _id: id });
 }
 
+/** A saved homepage image that no longer exists is cleared instead of blocking the save. */
+async function dropMissingImages(home: HomeContent): Promise<HomeContent> {
+  const keep = async (url: string): Promise<string> =>
+    url && (await imageExists(url)) ? url : "";
+  return {
+    ...home,
+    hero: { ...home.hero, image: await keep(home.hero.image) },
+    story: { ...home.story, image: await keep(home.story.image) },
+    features: await Promise.all(
+      home.features.map(async (f) => ({ ...f, image: await keep(f.image) })),
+    ),
+  };
+}
+
 // ---- products -------------------------------------------------------------
 
 // GET /api/admin/products  (includes hidden ones)
@@ -110,7 +131,7 @@ router.get("/products", async (_req, res) => {
   success(res, list.map(toDto));
 });
 
-// POST /api/admin/products
+// POST /api/admin/products  (no limit on how many products you can add)
 router.post("/products", async (req, res) => {
   const parsed = parseProduct(req.body);
   if (!parsed.ok) {
@@ -119,10 +140,6 @@ router.post("/products", async (req, res) => {
   }
   if (parsed.value.image && !(await imageExists(parsed.value.image))) {
     error(res, "That image no longer exists. Please upload it again.", 400);
-    return;
-  }
-  if ((await Product.countDocuments()) >= MAX_PRODUCTS) {
-    error(res, `You can have up to ${MAX_PRODUCTS} products.`, 409);
     return;
   }
   const slug = await uniqueSlug(slugify(parsed.value.name) || "item", Product);
@@ -224,6 +241,7 @@ router.post("/images", upload.single("image"), async (req, res) => {
 
 // ---- settings -------------------------------------------------------------
 
+// PUT /api/admin/settings
 router.put("/settings", async (req, res) => {
   const b = (req.body ?? {}) as Record<string, unknown>;
   const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -244,7 +262,7 @@ router.put("/settings", async (req, res) => {
     return;
   }
   if (!/^[A-Z]{3}$/.test(currency)) {
-    error(res, "Currency must be a 3-letter code, like USD or EUR.", 400);
+    error(res, "Currency must be a 3-letter code, like GBP or EUR.", 400);
     return;
   }
   if (
@@ -256,6 +274,18 @@ router.put("/settings", async (req, res) => {
     error(res, "Shipping fee must be a whole number of cents.", 400);
     return;
   }
+
+  // The homepage content is optional in this request: when it is missing, the stored content is kept.
+  let home = (await getSettings()).home;
+  if (b.home !== undefined) {
+    const parsed = parseHome(b.home);
+    if (!parsed.ok) {
+      error(res, parsed.error, 400);
+      return;
+    }
+    home = await dropMissingImages(parsed.value);
+  }
+
   success(
     res,
     await saveSettings({
@@ -265,7 +295,9 @@ router.put("/settings", async (req, res) => {
       contact,
       shippingCents,
       paymentInstructions,
+      home,
     }),
   );
 });
+
 export default router;

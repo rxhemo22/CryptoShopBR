@@ -23,6 +23,9 @@ export interface IOrder {
   note: string;
   txReference: string;
   cancelReason: string;
+  paymentRef: string;
+  idempotencyKey?: string;
+  termsAcceptedAt?: Date;
   expiresAt: Date;
   paidAt?: Date;
   createdAt: Date;
@@ -60,6 +63,9 @@ const orderSchema = new Schema<IOrder>(
     note: { type: String, default: "" },
     txReference: { type: String, default: "" },
     cancelReason: { type: String, default: "" },
+    paymentRef: { type: String, default: "", index: true },
+    idempotencyKey: { type: String, index: { unique: true, sparse: true } },
+    termsAcceptedAt: Date,
     expiresAt: { type: Date, required: true },
     paidAt: Date,
   },

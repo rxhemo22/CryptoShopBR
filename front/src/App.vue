@@ -2,6 +2,9 @@
 import { computed, onMounted, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
+import CommandMenu from '@/components/CommandMenu.vue'
+import ToastHost from '@/components/ToastHost.vue'
+import AnnouncementBar from '@/components/layout/AnnouncementBar.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import CookieBanner from '@/components/layout/CookieBanner.vue'
 import { catalog, refresh } from '@/data/catalogStore'
@@ -15,12 +18,15 @@ onMounted(() => {
 })
 
 watchEffect(() => {
-  document.title = catalog.settings.storeName || 'TCA'
+  const store = catalog.settings.storeName || 'Store'
+  const page = route.meta.title
+  document.title = typeof page === 'string' ? `${page} | ${store}` : store
 })
 </script>
 
 <template>
   <a class="skip" href="#main">Skip to content</a>
+  <AnnouncementBar />
   <AppHeader />
   <main id="main" :class="{ 'container page': !isHome }">
     <RouterView v-slot="{ Component, route: r }">
@@ -31,4 +37,6 @@ watchEffect(() => {
   </main>
   <AppFooter />
   <CookieBanner />
+  <CommandMenu />
+  <ToastHost />
 </template>

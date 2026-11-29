@@ -1,48 +1,55 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { catalog } from '@/data/catalogStore'
+import { safeImageSrc } from '@/utils/format'
 import { scrollToShop } from '@/utils/scroll'
 
-// Easy to replace: save your photo as front/public/hero.jpg and set this to '/hero.jpg'.
-const HERO_IMAGE = '/hero.svg'
+const hero = computed(() => catalog.settings.home.hero)
+const words = computed(() => (hero.value.headline || catalog.settings.storeName || 'TCA Store').trim().split(/\s+/))
+const subline = computed(() => hero.value.subline || catalog.settings.tagline)
+const image = computed(() => safeImageSrc(hero.value.image) || '/hero.svg')
 
-const nameParts = computed(() => {
-  const words = (catalog.settings.storeName || 'TCA Store').trim().split(/\s+/)
-  return { first: words[0] ?? '', rest: words.slice(1).join(' ') }
+const bg = ref<HTMLElement | null>(null)
+let raf = 0
+function onScroll() {
+  if (raf) return
+  raf = requestAnimationFrame(() => {
+    raf = 0
+    const y = Math.min(window.scrollY, 900)
+    if (bg.value) bg.value.style.transform = `translate3d(0, ${y * 0.22}px, 0)`
+  })
+}
+onMounted(() => {
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.addEventListener('scroll', onScroll, { passive: true })
+  }
 })
-
-const lead = computed(
-  () => catalog.settings.tagline || 'Discover our latest products, chosen with care and delivered to your door.',
-)
-
-const productCount = computed(() => catalog.products.filter((p) => p.visible).length)
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  cancelAnimationFrame(raf)
+})
 </script>
 
 <template>
-  <section class="hero" :style="{ '--hero-image': `url(${HERO_IMAGE})` }" aria-labelledby="hero-title">
+  <section class="hero" aria-labelledby="hero-title">
+    <div ref="bg" class="hero-bg" aria-hidden="true"><img :src="image" alt="" /></div>
+    <div class="hero-shade" aria-hidden="true"></div>
     <div class="container hero-inner">
-      <span class="pill"><span class="dot" aria-hidden="true"></span>Online shop</span>
-
       <h1 id="hero-title">
-        <span>{{ nameParts.first }}</span>
-        <span v-if="nameParts.rest" class="gold-text">{{ nameParts.rest }}</span>
+        <span
+          v-for="(w, i) in words"
+          :key="i"
+          class="word"
+          :class="{ 'gold-text': words.length > 1 && i === words.length - 1 }"
+          :style="{ '--w': i }"
+          >{{ w }}</span
+        >
       </h1>
-
-      <p class="hero-lead">{{ lead }}</p>
-
+      <p v-if="subline" class="hero-lead">{{ subline }}</p>
       <div class="hero-actions">
-        <button class="btn btn-gold" type="button" @click="scrollToShop">Shop now</button>
+        <button class="btn btn-gold" type="button" @click="scrollToShop">{{ hero.buttonLabel || 'Shop now' }}</button>
         <RouterLink to="/order" class="btn btn-dark">Track an order</RouterLink>
       </div>
-
-      <ul class="hero-stats">
-        <li>
-          <strong>{{ productCount || '—' }}</strong
-          ><span>Products</span>
-        </li>
-        <li><strong>Secure</strong><span>Checkout</span></li>
-        <li><strong>Easy</strong><span>Order tracking</span></li>
-      </ul>
     </div>
   </section>
 </template>

@@ -1,13 +1,18 @@
 import { Router } from "express";
 import { lookupLimiter, orderLimiter } from "../middleware/rateLimiter.js";
 import { Order, toOrderDto } from "../models/Order.js";
-import { createOrder, type NewOrderInput } from "../services/orders.js";
+import {
+  changeStatus,
+  createOrder,
+  type NewOrderInput,
+} from "../services/orders.js";
 import { created, error, success } from "../utils/response.js";
 import { isObjectId } from "../utils/text.js";
 
 const router = Router();
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const KEY = /^[A-Za-z0-9_-]{8,100}$/;
 
 function str(v: unknown, max: number): string | null {
   if (typeof v !== "string") return null;
@@ -22,7 +27,7 @@ const bad = (message: string): Parsed => ({ ok: false, error: message });
 function parseOrder(input: unknown): Parsed {
   const b = (input ?? {}) as Record<string, unknown>;
 
-  if (!Array.isArray(b.items) || b.items.length < 1 || b.items.length > 20)
+  if (!Array.isArray(b.items) || b.items.length < 1 || b.items.length > 50)
     return bad("Your cart is empty.");
   const merged = new Map<string, number>();
   for (const raw of b.items) {
@@ -59,6 +64,8 @@ function parseOrder(input: unknown): Parsed {
   if (!city) return bad("Please enter your city.");
   if (!postalCode) return bad("Please enter your postal code.");
   if (!country) return bad("Please enter your country.");
+  if (b.acceptedTerms !== true)
+    return bad("Please accept the terms and the privacy policy to continue.");
 
   const note = typeof b.note === "string" ? b.note.trim() : "";
   if (note.length > 500)
@@ -75,14 +82,19 @@ function parseOrder(input: unknown): Parsed {
   };
 }
 
-// POST /api/orders  (public, guest checkout)
+// POST /api/orders  (public, guest checkout; header "Idempotency-Key" prevents duplicate orders)
 router.post("/", orderLimiter, async (req, res) => {
   const parsed = parseOrder(req.body);
   if (!parsed.ok) {
     error(res, parsed.error, 400);
     return;
   }
-  const result = await createOrder(parsed.value);
+  const rawKey = req.get("idempotency-key");
+  if (rawKey !== undefined && !KEY.test(rawKey)) {
+    error(res, "Invalid Idempotency-Key header.", 400);
+    return;
+  }
+  const result = await createOrder(parsed.value, rawKey);
   if (!result.ok) {
     error(res, result.error, result.status);
     return;
@@ -90,7 +102,7 @@ router.post("/", orderLimiter, async (req, res) => {
   created(res, toOrderDto(result.order));
 });
 
-// POST /api/orders/lookup  { orderNumber, email }  (POST keeps the email out of URLs)
+// POST /api/orders/lookup  { orderNumber, email }
 router.post("/lookup", lookupLimiter, async (req, res) => {
   const number =
     typeof req.body?.orderNumber === "string"
@@ -109,6 +121,45 @@ router.post("/lookup", lookupLimiter, async (req, res) => {
     return;
   }
   success(res, toOrderDto(order));
+});
+
+// POST /api/orders/cancel  { orderNumber, email }  -- customers can cancel their own unpaid order
+router.post("/cancel", lookupLimiter, async (req, res) => {
+  const number =
+    typeof req.body?.orderNumber === "string"
+      ? req.body.orderNumber.trim().toUpperCase()
+      : "";
+  const email =
+    typeof req.body?.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : "";
+  const order =
+    number && email
+      ? await Order.findOne({ orderNumber: number, "customer.email": email })
+      : null;
+  if (!order) {
+    error(res, "No order found with that number and email.", 404);
+    return;
+  }
+  if (order.status !== "awaiting_payment") {
+    error(
+      res,
+      "This order can no longer be cancelled here. Please contact us.",
+      409,
+    );
+    return;
+  }
+  const result = await changeStatus(
+    order.id as string,
+    "cancelled",
+    "",
+    "Cancelled by customer",
+  );
+  if (!result.ok) {
+    error(res, result.error, result.status);
+    return;
+  }
+  success(res, toOrderDto(result.order));
 });
 
 export default router;

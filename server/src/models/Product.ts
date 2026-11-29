@@ -1,7 +1,5 @@
 import { Schema, model, type HydratedDocument } from "mongoose";
 
-export const MAX_PRODUCTS = 20;
-
 export interface IProduct {
   name: string;
   slug: string;
@@ -9,6 +7,7 @@ export interface IProduct {
   priceCents: number;
   stock: number;
   image: string;
+  category: string;
   visible: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -39,6 +38,7 @@ const productSchema = new Schema<IProduct>(
       validate: wholeNumber,
     },
     image: { type: String, default: "", maxlength: 100 },
+    category: { type: String, default: "", trim: true, maxlength: 40 },
     visible: { type: Boolean, default: true },
   },
   { timestamps: true },
@@ -57,6 +57,7 @@ export function toDto(p: ProductDoc) {
     priceCents: p.priceCents,
     stock: p.stock,
     image: p.image,
+    category: p.category ?? "",
     visible: p.visible,
     createdAt: p.createdAt.getTime(),
   };

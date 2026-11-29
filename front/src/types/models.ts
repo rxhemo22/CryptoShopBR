@@ -1,3 +1,17 @@
+export interface HomeFeature {
+  title: string
+  text: string
+  image: string
+}
+
+export interface HomeContent {
+  announcement: { enabled: boolean; text: string; link: string }
+  hero: { headline: string; subline: string; image: string; buttonLabel: string }
+  features: HomeFeature[]
+  story: { title: string; text: string; image: string }
+  instagram: string
+}
+
 export interface Product {
   id: string
   slug: string
@@ -6,11 +20,12 @@ export interface Product {
   priceCents: number
   stock: number
   image: string
+  category: string
   visible: boolean
   createdAt: number
 }
 
-export type ProductInput = Omit<Product, 'id' | 'slug' | 'createdAt'>
+export type ProductInput = Omit<Product, 'id' | 'slug' | 'createdAt' | 'category'> & { category?: string }
 
 export interface SiteSettings {
   storeName: string
@@ -19,6 +34,7 @@ export interface SiteSettings {
   contact: string
   shippingCents: number
   paymentInstructions: string
+  home: HomeContent
 }
 
 export type OrderStatus = 'awaiting_payment' | 'paid' | 'shipped' | 'cancelled'
@@ -57,4 +73,5 @@ export interface NewOrder {
   customer: Order['customer']
   address: Order['address']
   note: string
+  acceptedTerms: boolean
 }

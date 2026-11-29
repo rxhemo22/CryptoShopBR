@@ -47,3 +47,23 @@ export const lookupLimiter = rateLimit({
     message: "Too many lookups, please try again later.",
   },
 });
+/** Newsletter sign-ups: 5 per hour per IP. */
+export const newsletterLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many sign-ups from this connection. Please try again later.",
+  },
+});
+
+/** Payment webhooks: 120 per minute (providers send from shared addresses). */
+export const webhookLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many webhook calls." },
+});

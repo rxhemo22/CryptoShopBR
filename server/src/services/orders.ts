@@ -1,4 +1,5 @@
 import { randomBytes } from "crypto";
+import { logger } from "../config/logger.js";
 import {
   Order,
   ORDER_HOLD_HOURS,
@@ -7,6 +8,7 @@ import {
 } from "../models/Order.js";
 import { Product } from "../models/Product.js";
 import { getSettings } from "../models/Settings.js";
+import { notifyNewOrder } from "./notifications.js";
 
 export interface NewOrderInput {
   items: { productId: string; qty: number }[];
@@ -36,8 +38,19 @@ export async function restoreStock(items: Reserved): Promise<void> {
   );
 }
 
-/** Prices come from the database, never from the browser. */
-export async function createOrder(input: NewOrderInput): Promise<CreateResult> {
+/**
+ * Prices come from the database, never from the browser.
+ * The idempotency key makes a double click or a network retry return the same order instead of a second one.
+ */
+export async function createOrder(
+  input: NewOrderInput,
+  idempotencyKey?: string,
+): Promise<CreateResult> {
+  if (idempotencyKey) {
+    const existing = await Order.findOne({ idempotencyKey });
+    if (existing) return { ok: true, order: existing };
+  }
+
   const settings = await getSettings();
   const products = await Product.find({
     _id: { $in: input.items.map((i) => i.productId) },
@@ -109,10 +122,28 @@ export async function createOrder(input: NewOrderInput): Promise<CreateResult> {
           customer: input.customer,
           address: input.address,
           note: input.note,
+          termsAcceptedAt: new Date(),
           expiresAt: new Date(Date.now() + ORDER_HOLD_HOURS * 60 * 60 * 1000),
+          ...(idempotencyKey ? { idempotencyKey } : {}),
         });
       } catch (e) {
-        if ((e as { code?: number }).code !== 11000) throw e; // only retry duplicate order numbers
+        const err = e as {
+          code?: number;
+          keyPattern?: Record<string, unknown>;
+        };
+        if (err.code !== 11000) throw e;
+        if (err.keyPattern?.idempotencyKey) {
+          // Two requests with the same key raced: keep the first order and give back this one's stock.
+          const existing = idempotencyKey
+            ? await Order.findOne({ idempotencyKey })
+            : null;
+          if (existing) {
+            await restoreStock(reserved);
+            return { ok: true, order: existing };
+          }
+          throw e;
+        }
+        // duplicate order number: loop and try another
       }
     }
     if (!order) throw new Error("Could not create an order number.");
@@ -134,6 +165,7 @@ export async function changeStatus(
   id: string,
   to: OrderStatus,
   txReference: string,
+  cancelReason = "Cancelled by admin",
 ): Promise<ChangeResult> {
   const order = await Order.findById(id);
   if (!order) return { ok: false, status: 404, error: "Order not found" };
@@ -150,7 +182,7 @@ export async function changeStatus(
     set.paidAt = new Date();
     if (txReference) set.txReference = txReference;
   }
-  if (to === "cancelled") set.cancelReason = "Cancelled by admin";
+  if (to === "cancelled") set.cancelReason = cancelReason;
 
   // Only succeeds if nobody changed the status in the meantime.
   const updated = await Order.findOneAndUpdate(
@@ -166,7 +198,32 @@ export async function changeStatus(
     };
 
   if (to === "cancelled") await restoreStock(updated.items);
+  if (to === "paid") void notifyNewOrder(updated); // emails never block or fail the payment
   return { ok: true, order: updated };
+}
+
+/**
+ * Called when a payment provider reports a result. Safe to call twice (idempotent).
+ * A failed payment leaves the order open until it expires, so the customer can try again.
+ */
+export async function applyPaymentResult(
+  paymentRef: string,
+  status: "paid" | "failed" | "pending",
+): Promise<"updated" | "ignored" | "not_found"> {
+  const order = await Order.findOne({ paymentRef });
+  if (!order) return "not_found";
+  if (status !== "paid") return "ignored";
+  if (order.status !== "awaiting_payment") {
+    if (order.status === "cancelled") {
+      logger.warn(
+        "[payments] payment received for a cancelled order: refund needed",
+        { orderNumber: order.orderNumber, paymentRef },
+      );
+    }
+    return "ignored";
+  }
+  const result = await changeStatus(order.id as string, "paid", paymentRef);
+  return result.ok ? "updated" : "ignored";
 }
 
 /** Cancels unpaid orders whose time ran out and returns their stock. */

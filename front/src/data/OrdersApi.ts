@@ -3,12 +3,17 @@ import type { AdminOrder, NewOrder, Order, OrderStatus } from '@/types/models'
 
 const KEY = 'last-order'
 
-export function placeOrder(payload: NewOrder): Promise<Order> {
-  return api<Order>('POST', '/orders', payload)
+/** The idempotency key makes a double click or a retry return the same order instead of creating a second one. */
+export function placeOrder(payload: NewOrder, idempotencyKey: string): Promise<Order> {
+  return api<Order>('POST', '/orders', payload, { 'Idempotency-Key': idempotencyKey })
 }
 
 export function lookupOrder(orderNumber: string, email: string): Promise<Order> {
   return api<Order>('POST', '/orders/lookup', { orderNumber, email })
+}
+
+export function cancelOrder(orderNumber: string, email: string): Promise<Order> {
+  return api<Order>('POST', '/orders/cancel', { orderNumber, email })
 }
 
 export function adminListOrders(): Promise<AdminOrder[]> {

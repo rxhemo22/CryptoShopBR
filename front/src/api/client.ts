@@ -43,8 +43,13 @@ interface Envelope {
   message?: string
 }
 
-export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const headers: Record<string, string> = {}
+export async function api<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  extraHeaders?: Record<string, string>,
+): Promise<T> {
+  const headers: Record<string, string> = { ...extraHeaders }
   if (token.value) headers.Authorization = `Bearer ${token.value}`
 
   let payload: BodyInit | undefined
