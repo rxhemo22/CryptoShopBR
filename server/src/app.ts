@@ -8,16 +8,17 @@ import morgan from "morgan";
 import { env } from "./config/env.js";
 import { morganStream } from "./config/logger.js";
 import { requireAdmin } from "./middleware/auth.js";
+import { csrfProtection } from "./middleware/csrf.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { globalLimiter, webhookLimiter } from "./middleware/rateLimiter.js";
 
+import accountRouter from "./routes/account.js";
 import adminRouter from "./routes/admin.js";
 import adminCustomersRouter from "./routes/adminCustomers.js";
 import adminDiscountsRouter from "./routes/adminDiscounts.js";
 import adminOrdersRouter from "./routes/adminOrders.js";
 import adminSettingsRouter from "./routes/adminSettings.js";
 import authRouter from "./routes/auth.js";
-import categoriesRouter from "./routes/categories.js";
 import contentRouter from "./routes/content.js";
 import healthRouter from "./routes/health.js";
 import imagesRouter from "./routes/images.js";
@@ -50,9 +51,15 @@ app.use(
 
 app.use(
   cors({
-    origin: env.FRONTEND_URL.split(",").map((s) => s.trim()),
+    origin: env.ALLOWED_ORIGINS,
+    credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "Idempotency-Key",
+      "X-Requested-With",
+    ],
   }),
 );
 
@@ -63,16 +70,29 @@ if (env.NODE_ENV !== "test") {
 }
 
 // Webhooks need the RAW body (providers sign the exact bytes), so they come BEFORE express.json().
+// They carry no cookies, so CSRF protection does not apply to them.
 app.use("/api/webhooks", webhookLimiter, webhooksRouter);
 
 app.use(express.json({ limit: "100kb" }));
 
-// ---- public routes ----
 app.use("/api", globalLimiter);
+app.use("/api", csrfProtection);
+
+// ---- admin routes: ONE guard for everything under /api/admin ----
+// Registered once and first, so a future admin route cannot forget it.
+// 401 = not logged in, 403 = logged in but not an admin.
+app.use("/api/admin", ...requireAdmin);
+app.use("/api/admin/orders", adminOrdersRouter);
+app.use("/api/admin/customers", adminCustomersRouter);
+app.use("/api/admin/discounts", adminDiscountsRouter);
+app.use("/api/admin/settings", adminSettingsRouter);
+app.use("/api/admin", adminRouter);
+
+// ---- public and customer routes ----
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/account", accountRouter);
 app.use("/api/products", productsRouter);
-app.use("/api/categories", categoriesRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/images", imagesRouter);
 app.use("/api/orders", ordersRouter);
@@ -82,14 +102,6 @@ app.use("/api/content", contentRouter);
 
 // ---- SEO (outside /api so /robots.txt and /sitemap.xml work) ----
 app.use(seoRouter);
-
-// ---- admin routes (all require an admin token) ----
-app.use("/api/admin/orders", requireAdmin, adminOrdersRouter);
-app.use("/api/admin/customers", requireAdmin, adminCustomersRouter);
-app.use("/api/admin/discounts", requireAdmin, adminDiscountsRouter);
-app.use("/api/admin/settings", requireAdmin, adminSettingsRouter);
-app.use("/api/admin/categories", requireAdmin, categoriesRouter);
-app.use("/api/admin", requireAdmin, adminRouter);
 
 // ---- built frontend (only when front/dist exists) ----
 if (serveFrontend) {

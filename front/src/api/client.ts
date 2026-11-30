@@ -1,26 +1,18 @@
 import { ref } from 'vue'
 
-const KEY = 'admin-token'
+/** Short-lived access token. Kept in memory only, never in storage. */
+export const accessToken = ref<string | null>(null)
 
-function readToken(): string | null {
-  try {
-    return sessionStorage.getItem(KEY)
-  } catch {
-    return null
-  }
+export function setAccessToken(value: string | null): void {
+  accessToken.value = value
 }
 
-/** Admin token, kept for the browser session only. */
-export const token = ref<string | null>(readToken())
+type Refresher = () => Promise<boolean>
+let refresher: Refresher | null = null
 
-export function setToken(value: string | null): void {
-  token.value = value
-  try {
-    if (value) sessionStorage.setItem(KEY, value)
-    else sessionStorage.removeItem(KEY)
-  } catch {
-    /* storage blocked: the token still lives in memory */
-  }
+/** The auth store registers its refresh function here (avoids a circular import). */
+export function setRefresher(fn: Refresher): void {
+  refresher = fn
 }
 
 export class ApiError extends Error {
@@ -43,14 +35,15 @@ interface Envelope {
   message?: string
 }
 
-export async function api<T>(
+async function send(
   method: string,
   path: string,
-  body?: unknown,
+  body: unknown,
   extraHeaders?: Record<string, string>,
-): Promise<T> {
-  const headers: Record<string, string> = { ...extraHeaders }
-  if (token.value) headers.Authorization = `Bearer ${token.value}`
+): Promise<{ res: Response; json: Envelope | null }> {
+  // The custom header is part of the server's CSRF protection: cross-site pages cannot add it.
+  const headers: Record<string, string> = { 'X-Requested-With': 'tca-web', ...extraHeaders }
+  if (accessToken.value) headers.Authorization = `Bearer ${accessToken.value}`
 
   let payload: BodyInit | undefined
   if (body instanceof FormData) {
@@ -62,7 +55,7 @@ export async function api<T>(
 
   let res: Response
   try {
-    res = await fetch(`/api${path}`, { method, headers, body: payload })
+    res = await fetch(`/api${path}`, { method, headers, body: payload, credentials: 'same-origin' })
   } catch {
     throw new ApiError('Cannot reach the server. Is it running?', 0)
   }
@@ -73,10 +66,25 @@ export async function api<T>(
   } catch {
     /* not JSON */
   }
+  return { res, json }
+}
 
-  if (!res.ok || !json?.success) {
-    if (res.status === 401 && token.value && path !== '/auth/login') setToken(null)
-    throw new ApiError(json?.message ?? `Request failed (${res.status})`, res.status)
+export async function api<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  extraHeaders?: Record<string, string>,
+): Promise<T> {
+  let r = await send(method, path, body, extraHeaders)
+
+  // Expired access token: refresh once and retry once. Auth routes themselves never trigger this,
+  // so there is no way to loop.
+  if (r.res.status === 401 && accessToken.value && refresher && !path.startsWith('/auth/')) {
+    if (await refresher()) r = await send(method, path, body, extraHeaders)
   }
-  return json.data as T
+
+  if (!r.res.ok || !r.json?.success) {
+    throw new ApiError(r.json?.message ?? `Request failed (${r.res.status})`, r.res.status)
+  }
+  return r.json.data as T
 }

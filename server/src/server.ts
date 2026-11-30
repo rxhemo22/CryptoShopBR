@@ -2,11 +2,18 @@ import app from "./app.js";
 import { connectDB } from "./config/database.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
-import { expireStale } from "./services/orders.js";
 import { deleteOrphanImages } from "./services/images.js";
+import { expireStale } from "./services/orders.js";
 
 async function main(): Promise<void> {
   await connectDB();
+
+  if (env.isProduction && !env.SMTP_HOST) {
+    logger.warn(
+      "[Server] No SMTP configured: emails are only logged. Customers cannot receive verification or reset emails. " +
+        "Set REGISTRATION_ENABLED=false until email works. (Render's free plan blocks SMTP ports.)",
+    );
+  }
 
   const server = app.listen(env.PORT, () => {
     logger.info(

@@ -1,31 +1,26 @@
 import { Router } from "express";
 import { newsletterLimiter } from "../middleware/rateLimiter.js";
+import { validateBody } from "../middleware/validate.js";
 import { Subscriber } from "../models/Subscriber.js";
 import { subscribe } from "../services/subscribers.js";
-import { error, success } from "../utils/response.js";
+import { success } from "../utils/response.js";
+import { newsletterSchema } from "../validators/newsletter.js";
 
 const router = Router();
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // POST /api/newsletter  { email, consent: true }
-router.post("/", newsletterLimiter, async (req, res) => {
-  const email =
-    typeof req.body?.email === "string"
-      ? req.body.email.trim().toLowerCase()
-      : "";
-  if (!email || email.length > 120 || !EMAIL.test(email)) {
-    error(res, "Please enter a valid email address.", 400);
-    return;
-  }
-  if (req.body?.consent !== true) {
-    error(res, "Please tick the box to agree to receive emails.", 400);
-    return;
-  }
-  await subscribe(email);
-  success(res, { subscribed: true });
-});
+router.post(
+  "/",
+  newsletterLimiter,
+  validateBody(newsletterSchema),
+  async (req, res) => {
+    await subscribe((req.body as { email: string }).email);
+    success(res, { subscribed: true });
+  },
+);
 
 // GET /api/newsletter/unsubscribe/:token  -- one click, no login, always the same answer
+// (Stage 6 turns this into a confirm page plus POST, so email scanners cannot unsubscribe people.)
 router.get("/unsubscribe/:token", async (req, res) => {
   const token = String(req.params.token);
   if (/^[a-f0-9]{48}$/.test(token)) await Subscriber.deleteOne({ token });

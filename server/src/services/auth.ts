@@ -1,15 +1,32 @@
-import jwt, { type SignOptions } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
+import type { UserRole } from "../models/User.js";
 
-export function signToken(payload: object, expiresIn?: string): string {
-  return jwt.sign(payload, env.JWT_SECRET, {
+export const ACCESS_TOKEN_SECONDS = 15 * 60;
+
+export function signAccessToken(userId: string, role: UserRole): string {
+  return jwt.sign({ role, typ: "access" }, env.JWT_SECRET, {
     algorithm: "HS256",
-    expiresIn: (expiresIn ?? env.TOKEN_EXPIRES_IN) as SignOptions["expiresIn"],
+    subject: userId,
+    expiresIn: ACCESS_TOKEN_SECONDS,
   });
 }
 
-export function verifyToken(token: string): jwt.JwtPayload {
+/** Old shared-password admin tokens have no "typ" and are rejected here. */
+export function verifyAccessToken(token: string): {
+  sub: string;
+  role: UserRole;
+} {
   const result = jwt.verify(token, env.JWT_SECRET, { algorithms: ["HS256"] });
-  if (typeof result === "string") throw new Error("Invalid token payload");
-  return result;
+  if (
+    typeof result === "string" ||
+    result.typ !== "access" ||
+    typeof result.sub !== "string"
+  ) {
+    throw new Error("Invalid token");
+  }
+  return {
+    sub: result.sub,
+    role: result.role === "admin" ? "admin" : "customer",
+  };
 }

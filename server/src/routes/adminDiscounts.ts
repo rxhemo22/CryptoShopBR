@@ -1,91 +1,53 @@
 import { Router } from "express";
-import { requireAdmin } from "../middleware/auth.js";
-import { error, success, created } from "../utils/response.js";
-
-const router = Router(); // All routes require admin — mounted behind requireAdmin in app.ts
-
-// In-memory discount codes (replace with Discount model when ready)
-// For now we use a placeholder; the Discount model/collection is defined in models/Discount.ts
-// but we need it to compile without errors even if the model file is empty.
-
-import { Discount } from "../models/Discount.js";
+import { validateBody } from "../middleware/validate.js";
+import { Discount, type DiscountDoc } from "../models/Discount.js";
+import { created, error, success } from "../utils/response.js";
 import { isObjectId } from "../utils/text.js";
+import {
+  discountCreateSchema,
+  discountPatchSchema,
+} from "../validators/admin.js";
 
-router.get("/", requireAdmin, async (_req, res) => {
+const router = Router(); // mounted behind the admin guard in app.ts
+
+const dto = (d: DiscountDoc) => ({
+  id: d.id as string,
+  code: d.code,
+  type: d.type,
+  value: d.value,
+  active: d.active,
+  usageCount: d.usageCount,
+});
+
+router.get("/", async (_req, res) => {
   const list = await Discount.find().sort({ createdAt: -1 });
-  success(
-    res,
-    list.map((d) => ({
-      id: d.id,
-      code: d.code,
-      type: d.type,
-      value: d.value,
-      active: d.active,
-      usageCount: d.usageCount,
-    })),
-  );
+  success(res, list.map(dto));
 });
 
-router.post("/", requireAdmin, async (req, res) => {
-  const code =
-    typeof req.body?.code === "string"
-      ? req.body.code.trim().toUpperCase()
-      : "";
-  if (!code || code.length > 30) {
-    error(res, "Code is required (max 30 chars).", 400);
-    return;
-  }
-  const type = req.body?.type === "percent" ? "percent" : "fixed";
-  const value = Number(req.body?.value);
-  if (
-    !Number.isFinite(value) ||
-    value <= 0 ||
-    (type === "percent" && value > 100)
-  ) {
-    error(
-      res,
-      "Percent discounts must be 1 to 100; fixed discounts must be above 0.",
-      400,
-    );
-    return;
-  }
-  const doc = await Discount.create({
-    code,
-    type,
-    value,
-    active: true,
-    usageCount: 0,
-  });
-  created(res, {
-    id: doc.id,
-    code: doc.code,
-    type: doc.type,
-    value: doc.value,
-    active: doc.active,
-    usageCount: doc.usageCount,
-  });
+router.post("/", validateBody(discountCreateSchema), async (req, res) => {
+  const b = req.body as {
+    code: string;
+    type: "percent" | "fixed";
+    value: number;
+  };
+  const doc = await Discount.create({ ...b, active: true, usageCount: 0 });
+  created(res, dto(doc));
 });
 
-router.patch("/:id", requireAdmin, async (req, res) => {
+router.patch("/:id", validateBody(discountPatchSchema), async (req, res) => {
   const id = String(req.params.id);
   const doc = isObjectId(id) ? await Discount.findById(id) : null;
   if (!doc) {
     error(res, "Discount not found", 404);
     return;
   }
-  if (typeof req.body?.active === "boolean") doc.active = req.body.active;
+  const { active } = req.body as { active?: boolean };
+  if (active !== undefined) doc.active = active;
   await doc.save();
-  success(res, {
-    id: doc.id,
-    code: doc.code,
-    type: doc.type,
-    value: doc.value,
-    active: doc.active,
-    usageCount: doc.usageCount,
-  });
+  success(res, dto(doc));
 });
 
-router.delete("/:id", requireAdmin, async (req, res) => {
+router.delete("/:id", async (req, res) => {
   const id = String(req.params.id);
   const doc = isObjectId(id) ? await Discount.findByIdAndDelete(id) : null;
   if (!doc) {

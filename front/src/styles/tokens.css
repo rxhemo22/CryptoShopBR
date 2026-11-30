@@ -1,7 +1,23 @@
 :root {
     color-scheme: dark;
 
-    /* ---- Surfaces ---- */
+    /* ---- Brand palette (fixed values; zones below re-map the semantic tokens) ---- */
+    --navy: #0a0e17;
+    --navy-2: #0f1522;
+    --navy-3: #151c2c;
+    --cream: #f5efe6;
+    --cream-muted: #b9c0cd;
+    --paper: #f5efe6;
+    /* light page background */
+    --cream-2: #ece4d4;
+    /* light raised surface */
+    --cream-hi: #fffdf8;
+    /* light cards */
+    --ink: #141a2a;
+    --ink-soft: #3c4458;
+    --ink-muted: #5b6275;
+
+    /* ---- Surfaces (dark by default; the shop area switches to light in theme.css) ---- */
     --bg: #0a0e17;
     /* page */
     --bg-deep: #070a11;
@@ -21,8 +37,11 @@
 
     /* ---- Accent ---- */
     --gold: #c9a227;
+    --gold-light: #e3bd45;
     --gold-hi: #e3bd45;
     --gold-lo: #a8841a;
+    --gold-deep: #7a5c08;
+    /* gold text on light backgrounds (AA contrast) */
     --on-gold: #15110a;
     /* text on gold buttons */
 
