@@ -20,7 +20,7 @@ const money = (cents: number) => formatPrice(cents, catalog.settings.currency)
     <div v-else-if="cartItems.length === 0" class="empty">
       <h2>Your cart is empty</h2>
       <p class="muted">Add something you like and it will show up here.</p>
-      <RouterLink to="/" class="btn btn-blue">Browse products</RouterLink>
+      <RouterLink to="/" class="btn btn-gold">Browse products</RouterLink>
     </div>
 
     <div v-else class="layout-2">

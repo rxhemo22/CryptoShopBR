@@ -14,7 +14,7 @@ export const orderSchema = z
           productId: objectIdString(ITEM),
           qty: wholeNumber(ITEM, 1, 99),
         }),
-        { invalid_type_error: CART, required_error: CART },
+        { error: CART },
       )
       .min(1, CART)
       .max(50, CART),
@@ -36,7 +36,7 @@ export const orderSchema = z
       }),
     ),
     acceptedTerms: z.literal(true, {
-      errorMap: () => ({ message: "Please accept the terms and the privacy policy to continue." }),
+      error: "Please accept the terms and the privacy policy to continue.",
     }),
     note: optionalText(500, "The note is too long (max 500 characters).").optional(),
   })
@@ -58,4 +58,11 @@ export const orderSchema = z
 export const lookupSchema = z.object({
   orderNumber: z.string().trim().toUpperCase().max(30).catch(""),
   email: z.string().trim().toLowerCase().max(120).catch(""),
+});
+
+export const paymentCreateSchema = z.object({
+  orderNumber: requiredText(30, "Order number is required.").transform((s) =>
+    s.toUpperCase(),
+  ),
+  email: emailSchema("Please enter a valid email."),
 });

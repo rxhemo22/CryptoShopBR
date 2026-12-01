@@ -1,62 +1,62 @@
 :root {
     color-scheme: dark;
 
-    /* ---- Brand palette (fixed values; zones below re-map the semantic tokens) ---- */
-    --navy: #0a0e17;
-    --navy-2: #0f1522;
-    --navy-3: #151c2c;
-    --cream: #f5efe6;
-    --cream-muted: #b9c0cd;
-    --paper: #f5efe6;
-    /* light page background */
-    --cream-2: #ece4d4;
+    /* ---- Brand palette (Cannabis / Kush Emerald & Hemp Cream) ---- */
+    --navy: #07110b;
+    --navy-2: #0d1c13;
+    --navy-3: #14291c;
+    --cream: #f2f7f2;
+    --cream-muted: #b0c4b5;
+    --paper: #eef3ed;
+    /* light page background (hemp paper) */
+    --cream-2: #dfe9df;
     /* light raised surface */
-    --cream-hi: #fffdf8;
+    --cream-hi: #fbfdfb;
     /* light cards */
-    --ink: #141a2a;
-    --ink-soft: #3c4458;
-    --ink-muted: #5b6275;
+    --ink: #0d1d13;
+    --ink-soft: #264030;
+    --ink-muted: #4a6353;
 
     /* ---- Surfaces (dark by default; the shop area switches to light in theme.css) ---- */
-    --bg: #0a0e17;
+    --bg: #07110b;
     /* page */
-    --bg-deep: #070a11;
+    --bg-deep: #040a06;
     /* footer, menus */
-    --surface: #0f1522;
+    --surface: #0d1c13;
     /* cards, panels */
-    --surface-2: #151c2c;
+    --surface-2: #14291c;
     /* raised / hover */
 
     /* ---- Lines ---- */
-    --line: rgba(255, 255, 255, 0.1);
-    --line-gold: rgba(201, 162, 39, 0.3);
+    --line: rgba(242, 247, 242, 0.12);
+    --line-gold: rgba(56, 201, 88, 0.34);
 
     /* ---- Text ---- */
-    --text: #f5efe6;
-    --muted: #aab1bf;
+    --text: #f2f7f2;
+    --muted: #b0c4b5;
 
-    /* ---- Accent ---- */
-    --gold: #c9a227;
-    --gold-light: #e3bd45;
-    --gold-hi: #e3bd45;
-    --gold-lo: #a8841a;
-    --gold-deep: #7a5c08;
-    /* gold text on light backgrounds (AA contrast) */
-    --on-gold: #15110a;
-    /* text on gold buttons */
+    /* ---- Accent (Cannabis Emerald / Kush Green) ---- */
+    --gold: #2eb84d;
+    --gold-light: #4be06b;
+    --gold-hi: #4be06b;
+    --gold-lo: #208c38;
+    --gold-deep: #156829;
+    /* accent text on light backgrounds (AA contrast) */
+    --on-gold: #051208;
+    /* text on primary green buttons */
 
     /* ---- Status ---- */
     --red: #b3262b;
     /* Admin button, destructive actions */
     --red-hi: #c8323a;
     --danger-text: #ff8f87;
-    --ok: #3ecf8e;
+    --ok: #38c958;
 
     /* ---- Shape and depth ---- */
     --radius: 16px;
     --radius-sm: 10px;
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
-    --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.45), 0 20px 50px rgba(0, 0, 0, 0.5);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 30px rgba(0, 0, 0, 0.35);
+    --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.5), 0 24px 56px rgba(0, 0, 0, 0.55);
 
     /* ---- Motion (calm and short) ---- */
     --ease: cubic-bezier(0.22, 0.9, 0.28, 1);

@@ -3,20 +3,16 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { catalog } from '@/data/catalogStore'
 import { cartCount } from '@/data/cartStore'
-import { isAdmin, isLoggedIn } from '@/data/authStore'
+import { isLoggedIn } from '@/data/authStore'
 import { activeCategory } from '@/data/shopFilters'
-import { openMenu } from '@/composables/useCommandMenu'
 import { scrollToShop } from '@/utils/scroll'
 
 const route = useRoute()
 const router = useRouter()
 const open = ref(false) // mobile menu
-const scrolled = ref(false)
 const hidden = ref(false)
-const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent)
 
 const isHome = computed(() => route.path === '/')
-const overHero = computed(() => isHome.value && !scrolled.value && !open.value)
 
 let lastY = 0
 let raf = 0
@@ -25,8 +21,7 @@ function onScroll() {
   raf = requestAnimationFrame(() => {
     raf = 0
     const y = window.scrollY
-    scrolled.value = y > 40
-    hidden.value = y > lastY && y > 240 && !open.value // down hides, up shows
+    hidden.value = y > lastY && y > 240 && !open.value // scrolling down hides, scrolling up shows
     lastY = y
   })
 }
@@ -58,7 +53,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="site-header" :class="{ 'on-home': isHome, 'over-hero': overHero, 'is-hidden': hidden }">
+  <header class="site-header" :class="{ 'on-home': isHome, 'is-hidden': hidden }">
     <div class="container header-row">
       <RouterLink to="/" class="brand">
         <img src="/favicon.svg" alt="" width="40" height="40" class="brand-icon" />
@@ -68,50 +63,13 @@ onBeforeUnmount(() => {
       <nav id="main-nav" class="nav" :class="{ open }" aria-label="Main">
         <RouterLink to="/" class="nav-link">Home</RouterLink>
         <button type="button" class="nav-link" @click="goShop">Shop</button>
-        <RouterLink v-if="isLoggedIn" to="/account" class="nav-link">Account</RouterLink>
-        <RouterLink v-else to="/login" class="nav-link">Login</RouterLink>
-        <RouterLink v-if="isAdmin" to="/admin" class="nav-link nav-admin">Admin</RouterLink>
+        <RouterLink :to="isLoggedIn ? '/account' : '/login'" class="nav-link">
+          {{ isLoggedIn ? 'Account' : 'Login' }}
+        </RouterLink>
+        <RouterLink to="/order" class="nav-link">Track</RouterLink>
+        <!-- Opens the admin login page when you are not logged in (the route guard redirects). -->
+        <RouterLink to="/admin" class="nav-link nav-admin">Admin</RouterLink>
       </nav>
-
-      <button
-        type="button"
-        class="cmd-trigger"
-        aria-label="Search and commands"
-        :title="`Search (${isMac ? '⌘' : 'Ctrl'} K)`"
-        @click="openMenu"
-      >
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="M16 16l4.5 4.5" />
-        </svg>
-      </button>
-
-      <RouterLink to="/cart" class="cart-link" :aria-label="`Cart, ${cartCount} items`">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M6 7h12l-1 13H7L6 7Z" />
-          <path d="M9 7a3 3 0 0 1 6 0" />
-        </svg>
-        <span v-if="cartCount > 0" :key="cartCount" class="cart-count">{{ cartCount }}</span>
-      </RouterLink>
 
       <button
         type="button"
@@ -135,6 +93,24 @@ onBeforeUnmount(() => {
           <path v-else d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
+
+      <RouterLink to="/cart" class="cart-link" :aria-label="`Cart, ${cartCount} items`">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 7h12l-1 13H7L6 7Z" />
+          <path d="M9 7a3 3 0 0 1 6 0" />
+        </svg>
+        <span v-if="cartCount > 0" :key="cartCount" class="cart-count">{{ cartCount }}</span>
+      </RouterLink>
     </div>
   </header>
 </template>

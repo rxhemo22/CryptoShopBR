@@ -23,7 +23,7 @@ watch(
   (admin) => {
     void refresh()
     // The session ended (expired, logged out elsewhere): go to the login page.
-    if (!admin) void router.replace({ path: '/login', query: { redirect: '/admin' } })
+    if (!admin) void router.replace({ path: '/admin/login', query: { redirect: '/admin' } })
   },
   { immediate: true },
 )

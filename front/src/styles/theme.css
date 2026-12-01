@@ -12,13 +12,13 @@ main {
   --surface-2: var(--cream-2);
   --text: var(--ink);
   --muted: var(--ink-muted);
-  --line: rgba(20, 26, 42, 0.12);
-  --line-gold: rgba(122, 92, 8, 0.35);
+  --line: rgba(13, 29, 19, 0.14);
+  --line-gold: rgba(21, 104, 41, 0.35);
   --gold-hi: var(--gold-deep);
   --danger-text: #a4262c;
-  --ok: #136c47;
-  --shadow-1: 0 1px 2px rgba(20, 26, 42, 0.06), 0 8px 24px rgba(20, 26, 42, 0.06);
-  --shadow-2: 0 2px 4px rgba(20, 26, 42, 0.08), 0 16px 40px rgba(20, 26, 42, 0.12);
+  --ok: #156829;
+  --shadow-1: 0 1px 2px rgba(13, 29, 19, 0.06), 0 8px 24px rgba(13, 29, 19, 0.06);
+  --shadow-2: 0 2px 4px rgba(13, 29, 19, 0.08), 0 16px 40px rgba(13, 29, 19, 0.12);
   background: var(--bg);
   color: var(--text);
 }
@@ -32,11 +32,11 @@ main {
   --surface-2: var(--navy-3);
   --text: var(--cream);
   --muted: var(--cream-muted);
-  --line: rgba(255, 255, 255, 0.12);
-  --line-gold: rgba(201, 162, 39, 0.3);
+  --line: rgba(242, 247, 242, 0.12);
+  --line-gold: rgba(56, 201, 88, 0.34);
   --gold-hi: var(--gold-light);
   --danger-text: #ff8f87;
-  --ok: #3ecf8e;
+  --ok: #38c958;
   color: var(--text);
 }
 
@@ -83,7 +83,7 @@ main .status.cancelled { background: rgba(164, 38, 44, 0.1); border-color: rgba(
   min-height: clamp(560px, 88vh, 780px);
   overflow: hidden;
   isolation: isolate;
-  background: var(--navy) radial-gradient(55% 65% at 82% 35%, rgba(201, 162, 39, 0.16), transparent 70%);
+  background: var(--navy) radial-gradient(55% 65% at 82% 35%, rgba(56, 201, 88, 0.18), transparent 70%);
   border-bottom: 1px solid var(--line-gold);
 }
 .hero-bg {
@@ -101,8 +101,8 @@ main .status.cancelled { background: rgba(164, 38, 44, 0.1); border-color: rgba(
 .hero-shade {
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(10, 14, 23, 0.6) 0, transparent 22%),
-    linear-gradient(90deg, var(--navy) 0, rgba(10, 14, 23, 0.5) 38%, transparent 72%);
+    linear-gradient(180deg, rgba(7, 17, 11, 0.6) 0, transparent 22%),
+    linear-gradient(90deg, var(--navy) 0, rgba(7, 17, 11, 0.5) 38%, transparent 72%);
 }
 .hero-inner { width: 100%; align-items: flex-start; padding-top: 150px; padding-bottom: 72px; }
 .hero h1 { font-size: clamp(3rem, 6.4vw, 5.6rem); margin-bottom: 18px; }
@@ -122,7 +122,7 @@ main .status.cancelled { background: rgba(164, 38, 44, 0.1); border-color: rgba(
     mask-image: linear-gradient(180deg, #000 35%, transparent 100%);
   }
   .hero-shade {
-    background: linear-gradient(180deg, rgba(10, 14, 23, 0.5) 0, transparent 26%, rgba(10, 14, 23, 0.3) 58%, var(--navy) 90%);
+    background: linear-gradient(180deg, rgba(7, 17, 11, 0.5) 0, transparent 26%, rgba(7, 17, 11, 0.35) 58%, var(--navy) 90%);
   }
   .hero-inner { padding-top: 120px; padding-bottom: 52px; }
   .hero h1 { font-size: clamp(2.8rem, 13vw, 4rem); }

@@ -1,0 +1,559 @@
+PROJECT SECURITY INVENTORY
+Generated: 12/01/2026 21:27:06
+Root: C:\Users\owner\OneDrive\Desktop\store
+
+===== RUNTIME VERSIONS =====
+v22.13.0
+10.9.2
+
+===== PROJECT FILE STRUCTURE =====
+.gitignore
+README.md
+security-inventory.txt
+_old
+front\.prettierrc
+front\eslint.config.js
+front\index.html
+front\package-lock.json
+front\package.json
+front\tsconfig.json
+front\tsconfig.node.json
+front\vite.config.ts
+front\public\admin.jpg
+front\public\favicon.svg
+front\public\home.png
+front\public\login.jpg
+front\public\register.jpg
+front\public\robots.txt
+front\src\App.vue
+front\src\env.d.ts
+front\src\main.ts
+front\src\api\client.ts
+front\src\components\AppHeader.vue
+front\src\components\CommandMenu.vue
+front\src\components\ProductCard.vue
+front\src\components\ToastHost.vue
+front\src\components\admin\CsvImport.vue
+front\src\components\admin\ImageField.vue
+front\src\components\admin\ImageManager.vue
+front\src\components\admin\ProductForm.vue
+front\src\components\admin\VariantEditor.vue
+front\src\components\cart\CartDrawer.vue
+front\src\components\cart\FreeDeliveryBar.vue
+front\src\components\home\FeatureBlocks.vue
+front\src\components\home\InstagramBand.vue
+front\src\components\home\StorySection.vue
+front\src\components\layout\AgeGate.vue
+front\src\components\layout\AnnouncementBar.vue
+front\src\components\layout\AppFooter.vue
+front\src\components\layout\AuthLayout.vue
+front\src\components\layout\CookieBanner.vue
+front\src\components\layout\HeroSection.vue
+front\src\components\layout\NewsletterForm.vue
+front\src\components\shop\CategoryTiles.vue
+front\src\components\shop\FaqAccordion.vue
+front\src\components\shop\FilterBar.vue
+front\src\components\shop\ImageGallery.vue
+front\src\components\shop\ProductGrid.vue
+front\src\components\shop\ProductSkeleton.vue
+front\src\components\shop\ShopPagination.vue
+front\src\components\shop\ShopSection.vue
+front\src\components\shop\StarRating.vue
+front\src\components\shop\VariantSelector.vue
+front\src\composables\useCommandMenu.ts
+front\src\composables\useConsent.ts
+front\src\composables\useReveal.ts
+front\src\composables\useSeo.ts
+front\src\data\accountApi.ts
+front\src\data\adminApi.ts
+front\src\data\adminSession.ts
+front\src\data\authStore.ts
+front\src\data\cartStore.ts
+front\src\data\catalogStore.ts
+front\src\data\homeDefaults.ts
+front\src\data\OrdersApi.ts
+front\src\data\productsApi.ts
+front\src\data\shopFilters.ts
+front\src\data\siteStore.ts
+front\src\data\toast.ts
+front\src\router\index.ts
+front\src\styles\base.css
+front\src\styles\home.css
+front\src\styles\polish.css
+front\src\styles\theme.css
+front\src\styles\tokens.css
+front\src\types\models.ts
+front\src\utils\format.ts
+front\src\utils\safeRedirect.test.ts
+front\src\utils\safeRedirect.ts
+front\src\utils\scroll.ts
+front\src\views\AdminContentView.vue
+front\src\views\AdminOrdersView.vue
+front\src\views\AdminView.vue
+front\src\views\CartView.vue
+front\src\views\CheckoutView.vue
+front\src\views\HomeView.vue
+front\src\views\OrderView.vue
+front\src\views\ProductDetailView.vue
+front\src\views\account\AccountView.vue
+front\src\views\account\ForgotPasswordView.vue
+front\src\views\account\LoginView.vue
+front\src\views\account\MyOrdersView.vue
+front\src\views\account\RegisterView.vue
+front\src\views\account\ResetPasswordView.vue
+front\src\views\account\UnsubscribeView.vue
+front\src\views\account\VerifyEmailView.vue
+front\src\views\admin\AdminCustomersView.vue
+front\src\views\admin\AdminDiscountsView.vue
+front\src\views\admin\AdminLayout.vue
+front\src\views\admin\AdminLoginView.vue
+front\src\views\admin\AdminProductEditView.vue
+front\src\views\admin\AdminProductsView.vue
+front\src\views\admin\AdminSettingsView.vue
+front\src\views\legal\LegalPage.vue
+front\src\views\legal\PrivacyView.vue
+front\src\views\legal\ShippingReturnsView.vue
+front\src\views\legal\TermsView.vue
+front\_old\api.ts
+scripts\dev.ps1
+server\package-lock.json
+server\package.json
+server\tsconfig.json
+server\tsconfig.test.json
+server\vitest.config.ts
+server\logs\combined.log
+server\logs\error.log
+server\scripts\seed.ts
+server\src\app.ts
+server\src\server.ts
+server\src\config\database.ts
+server\src\config\env.ts
+server\src\config\logger.ts
+server\src\middleware\ailureThrottle.ts
+server\src\middleware\auth.ts
+server\src\middleware\csrf.ts
+server\src\middleware\errorHandler.ts
+server\src\middleware\failureThrottle.ts
+server\src\middleware\rateLimiter.ts
+server\src\middleware\validate.ts
+server\src\models\AuthToken.ts
+server\src\models\Cart.ts
+server\src\models\Discount.ts
+server\src\models\Faq.ts
+server\src\models\Image.ts
+server\src\models\Order.ts
+server\src\models\Product.ts
+server\src\models\RefreshToken.ts
+server\src\models\Settings.ts
+server\src\models\Subscriber.ts
+server\src\models\User.ts
+server\src\routes\account.ts
+server\src\routes\admin.ts
+server\src\routes\adminCustomers.ts
+server\src\routes\adminDiscounts.ts
+server\src\routes\adminOrders.ts
+server\src\routes\adminProducts.ts
+server\src\routes\adminSettings.ts
+server\src\routes\auth.ts
+server\src\routes\content.ts
+server\src\routes\health.ts
+server\src\routes\images.ts
+server\src\routes\newsletter.ts
+server\src\routes\orders.ts
+server\src\routes\payments.ts
+server\src\routes\products.ts
+server\src\routes\seo.ts
+server\src\routes\settings.ts
+server\src\routes\webhooks.ts
+server\src\scripts\resetAdminPassword.ts
+server\src\scripts\seedAdmin.ts
+server\src\services\accounts.ts
+server\src\services\auth.ts
+server\src\services\cookies.ts
+server\src\services\csv.ts
+server\src\services\images.ts
+server\src\services\notifications.ts
+server\src\services\orders.ts
+server\src\services\pricing.ts
+server\src\services\subscribers.ts
+server\src\services\tokens.ts
+server\src\services\email\index.ts
+server\src\services\email\smtp.ts
+server\src\services\email\templates.ts
+server\src\services\payments\index.ts
+server\src\services\payments\mock.ts
+server\src\services\payments\PaymentProvider.ts
+server\src\services\sms\index.ts
+server\src\services\sms\twilio.ts
+server\src\utils\homeContent.ts
+server\src\utils\response.ts
+server\src\utils\slugify.ts
+server\src\utils\text.ts
+server\src\validators\admin.ts
+server\src\validators\auth.ts
+server\src\validators\common.ts
+server\src\validators\newsletter.ts
+server\src\validators\order.ts
+server\src\validators\product.ts
+server\src\validators\settings.ts
+server\tests\adminAuthz.test.ts
+server\tests\adminLogin.test.ts
+server\tests\auth.test.ts
+server\tests\helpers.ts
+server\tests\loginThrottle.test.ts
+server\tests\setup.ts
+
+===== PACKAGE.JSON FILES =====
+
+--- front/package.json ---
+{
+  "name": "front",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "type-check": "vue-tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write src",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.5",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/test-utils": "^2.4.6",
+    "eslint": "^9.17.0",
+    "eslint-plugin-vue": "^9.32.0",
+    "jsdom": "^25.0.1",
+    "prettier": "^3.4.2",
+    "typescript": "~5.7.2",
+    "typescript-eslint": "^8.19.0",
+    "vite": "^6.0.7",
+    "vitest": "^3.0.5",
+    "vue-tsc": "^2.2.0"
+  }
+}
+
+--- server/package.json ---
+{
+  "name": "server",
+  "type": "module",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "type-check": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "test:watch": "vitest",
+    "reset-admin-password": "tsx src/scripts/resetAdminPassword.ts",
+    "seed-admin": "tsx src/scripts/seedAdmin.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.4",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.12.1",
+    "morgan": "^1.12.1",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.2",
+    "sharp": "^0.35.5",
+    "winston": "^3.19.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/morgan": "^1.9.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "@types/supertest": "^7.2.1",
+    "mongodb-memory-server": "^11.4.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
+
+===== CONFIGURATION FILES =====
+
+--- \front\vite.config.ts ---
+import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue";
+import { fileURLToPath, URL } from "node:url";
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [vue()],
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+  server: {
+    port: 5173,
+    proxy: {
+      "/api": {
+        target: "http://localhost:3001",
+        changeOrigin: true,
+      },
+    },
+  },
+  preview: {
+    port: 4173,
+  },
+});
+
+--- \front\tsconfig.json ---
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "module": "ESNext",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "preserve",
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "src/views"],
+}
+
+--- \front\tsconfig.node.json ---
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts", "vitest.config.ts"]
+}
+
+--- \server\tsconfig.json ---
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "removeComments": false,
+    "noImplicitAny": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "exactOptionalPropertyTypes": false,
+    "useUnknownInCatchVariables": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"]
+}
+
+--- \server\tsconfig.test.json ---
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "rootDir": "." },
+  "include": ["src/**/*", "tests/**/*", "vitest.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}
+
+--- \front\eslint.config.js ---
+import js from '@eslint/js'
+import pluginVue from 'eslint-plugin-vue'
+import tseslint from 'typescript-eslint'
+
+export default tseslint.config(
+    { ignores: ['dist/**', 'node_modules/**', 'coverage/**'] },
+
+    js.configs.recommended,
+    ...tseslint.configs.recommended,
+    ...pluginVue.configs['flat/essential'],
+
+    {
+        // Let .vue files use the TypeScript parser inside <script lang="ts">
+        files: ['**/*.vue'],
+        languageOptions: { parserOptions: { parser: tseslint.parser } },
+    },
+
+    {
+        files: ['**/*.{ts,vue,js}'],
+        rules: {
+            // TypeScript already checks undefined names, and browser globals are not declared here
+            'no-undef': 'off',
+            '@typescript-eslint/no-explicit-any': 'warn',
+            '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+            // v-html is an XSS risk. Warn so each use gets a conscious look.
+            'vue/no-v-html': 'warn',
+        },
+    },
+)
+
+--- \.gitignore ---
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# Build outputs
+dist/
+build/
+out/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing
+coverage/
+.nyc_output/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+
+# Temporary files
+tmp/
+temp/
+_old/
+_old
+
+===== ENVIRONMENT VARIABLE NAMES ONLY =====
+
+--- \front\.env ---
+Variable: VITE_API_BASE_URL
+Variable: VITE_APP_NAME
+Variable: VITE_APP_DESCRIPTION
+Variable: VITE_ENABLE_ANALYTICS
+Variable: VITE_ENABLE_GUEST_CHECKOUT
+Variable: VITE_ADMIN_PASSWORD
+
+--- \front\src\.env.d.ts ---
+
+--- \server\.env ---
+Variable: NODE_ENV
+Variable: PORT
+Variable: MONGODB_URI
+Variable: JWT_SECRET
+Variable: ADMIN_PASSWORD
+Variable: TOKEN_EXPIRES_IN
+Variable: FRONTEND_URL
+Variable: BACKEND_URL
+Variable: LOG_LEVEL
+Variable: ADMIN_EMAIL
+Variable: ADMIN_INITIAL_PASSWORD
+
+--- \server\.env.example ---
+Variable: NODE_ENV
+Variable: PORT
+Variable: MONGODB_URI
+Variable: JWT_SECRET
+Variable: FRONTEND_URL
+Variable: BACKEND_URL
+Variable: TRUST_PROXY
+Variable: LOG_LEVEL
+Variable: REGISTRATION_ENABLED
+Variable: SMTP_HOST
+Variable: SMTP_PORT
+Variable: SMTP_SECURE
+Variable: SMTP_USER
+Variable: SMTP_PASS
+Variable: EMAIL_FROM
+Variable: ADMIN_EMAIL
+Variable: ADMIN_INITIAL_PASSWORD
+
+===== GIT STATUS =====
+ M front/public/favicon.svg
+ D front/public/hero.svg
+ M front/public/home.png
+ D front/public/mascot.svg
+ M front/src/components/AppHeader.vue
+ M front/src/components/layout/HeroSection.vue
+ M front/src/views/account/LoginView.vue
+ M front/src/views/admin/AdminLoginView.vue
+?? front/public/admin.jpg
+?? front/public/login.jpg
+?? front/public/register.jpg
+?? front/src/components/layout/AuthLayout.vue
+?? security-inventory.txt

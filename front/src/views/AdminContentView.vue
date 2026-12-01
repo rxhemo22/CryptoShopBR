@@ -46,7 +46,7 @@ async function save() {
     <div v-if="!isAdmin" class="panel login">
       <h1>Admin</h1>
       <p class="muted">Please log in first.</p>
-      <RouterLink class="btn btn-gold" to="/admin">Go to login</RouterLink>
+      <RouterLink class="btn btn-gold" to="/admin/login">Go to login</RouterLink>
     </div>
 
     <template v-else>

@@ -209,10 +209,33 @@ export async function changeStatus(
 export async function applyPaymentResult(
   paymentRef: string,
   status: "paid" | "failed" | "pending",
-): Promise<"updated" | "ignored" | "not_found"> {
+  verified?: { amountCents?: number; currency?: string },
+): Promise<"updated" | "ignored" | "not_found" | "mismatch"> {
   const order = await Order.findOne({ paymentRef });
   if (!order) return "not_found";
   if (status !== "paid") return "ignored";
+  if (
+    verified?.amountCents !== undefined &&
+    verified.amountCents !== order.totalCents
+  ) {
+    logger.warn("[payments] amount mismatch in webhook, refusing to mark paid", {
+      orderNumber: order.orderNumber,
+      expectedCents: order.totalCents,
+      receivedCents: verified.amountCents,
+    });
+    return "mismatch";
+  }
+  if (
+    verified?.currency !== undefined &&
+    verified.currency.toUpperCase() !== order.currency.toUpperCase()
+  ) {
+    logger.warn("[payments] currency mismatch in webhook, refusing to mark paid", {
+      orderNumber: order.orderNumber,
+      expectedCurrency: order.currency,
+      receivedCurrency: verified.currency,
+    });
+    return "mismatch";
+  }
   if (order.status !== "awaiting_payment") {
     if (order.status === "cancelled") {
       logger.warn(

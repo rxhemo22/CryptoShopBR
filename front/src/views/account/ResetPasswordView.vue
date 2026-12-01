@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { errorMessage } from '@/api/client'
+import AuthLayout from '@/components/layout/AuthLayout.vue'
 import { resetPassword } from '@/data/accountApi'
 import { clearSession } from '@/data/authStore'
 
@@ -34,24 +35,26 @@ async function submit() {
 </script>
 
 <template>
-  <div class="panel login">
-    <h1>Choose a new password</h1>
-    <template v-if="state === 'done'">
-      <p role="status">Your password was changed. Please log in with the new one.</p>
-      <RouterLink class="btn btn-gold" to="/login">Log in</RouterLink>
-    </template>
-    <p v-else-if="!token" class="error" role="alert">
-      This page needs the link from your email. <RouterLink to="/forgot-password">Ask for a new link</RouterLink>.
-    </p>
-    <form v-else novalidate @submit.prevent="submit">
-      <div class="field">
-        <label for="n-pw">New password (at least 10 characters)</label>
-        <input id="n-pw" v-model="password" type="password" autocomplete="new-password" maxlength="200" />
-      </div>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <button class="btn btn-gold" type="submit" :disabled="state === 'saving'">
-        {{ state === 'saving' ? 'Saving…' : 'Change password' }}
-      </button>
-    </form>
-  </div>
+  <AuthLayout image="/login.jpg">
+    <div class="panel login">
+      <h1>Choose a new password</h1>
+      <template v-if="state === 'done'">
+        <p role="status">Your password was changed. Please log in with the new one.</p>
+        <RouterLink class="btn btn-gold btn-block" to="/login">Log in</RouterLink>
+      </template>
+      <p v-else-if="!token" class="error" role="alert">
+        This page needs the link from your email. <RouterLink to="/forgot-password">Ask for a new link</RouterLink>.
+      </p>
+      <form v-else novalidate @submit.prevent="submit">
+        <div class="field">
+          <label for="n-pw">New password (at least 10 characters)</label>
+          <input id="n-pw" v-model="password" type="password" autocomplete="new-password" maxlength="200" />
+        </div>
+        <p v-if="error" class="error" role="alert">{{ error }}</p>
+        <button class="btn btn-gold btn-block" type="submit" :disabled="state === 'saving'">
+          {{ state === 'saving' ? 'Saving…' : 'Change password' }}
+        </button>
+      </form>
+    </div>
+  </AuthLayout>
 </template>

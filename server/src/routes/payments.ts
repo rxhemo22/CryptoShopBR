@@ -1,46 +1,61 @@
 import express, { Router } from "express";
+import { env } from "../config/env.js";
 import { lookupLimiter } from "../middleware/rateLimiter.js";
+import { validateBody } from "../middleware/validate.js";
 import { Order } from "../models/Order.js";
 import { escapeHtml } from "../services/email/templates.js";
 import { applyPaymentResult } from "../services/orders.js";
 import { getProvider, mockEnabled } from "../services/payments/index.js";
 import { error, success } from "../utils/response.js";
+import { paymentCreateSchema } from "../validators/order.js";
 
 const router = Router();
 
 /** POST /api/payments/create  { orderNumber, email }  -> { chargeId, checkoutUrl } */
-router.post("/create", lookupLimiter, async (req, res) => {
-  const orderNumber =
-    typeof req.body?.orderNumber === "string"
-      ? req.body.orderNumber.trim().toUpperCase()
-      : "";
-  const email =
-    typeof req.body?.email === "string"
-      ? req.body.email.trim().toLowerCase()
-      : "";
-  const order =
-    orderNumber && email
-      ? await Order.findOne({ orderNumber, "customer.email": email })
-      : null;
-  if (!order) {
-    error(res, "Order not found.", 404);
-    return;
-  }
-  if (order.status !== "awaiting_payment") {
-    error(res, "Order is not awaiting payment.", 409);
-    return;
-  }
-  const result = await getProvider().createCharge({
-    orderNumber: order.orderNumber,
-    totalCents: order.totalCents,
-    currency: order.currency,
-    customerEmail: order.customer.email,
-    description: `Order ${order.orderNumber}`,
-  });
-  order.paymentRef = result.chargeId;
-  await order.save();
-  success(res, { chargeId: result.chargeId, checkoutUrl: result.checkoutUrl });
-});
+router.post(
+  "/create",
+  lookupLimiter,
+  validateBody(paymentCreateSchema),
+  async (req, res) => {
+    const { orderNumber, email } = req.body as {
+      orderNumber: string;
+      email: string;
+    };
+    const order = await Order.findOne({
+      orderNumber,
+      "customer.email": email,
+    });
+    if (!order) {
+      error(res, "Order not found.", 404);
+      return;
+    }
+    if (order.status !== "awaiting_payment") {
+      error(res, "Order is not awaiting payment.", 409);
+      return;
+    }
+    // Idempotency: if a charge already exists for this order, return it instead of creating a duplicate.
+    if (order.paymentRef && /^mock_[a-f0-9]{16}$/.test(order.paymentRef)) {
+      success(res, {
+        chargeId: order.paymentRef,
+        checkoutUrl: `${env.BACKEND_URL}/api/payments/mock-pay/${order.paymentRef}`,
+      });
+      return;
+    }
+    const result = await getProvider().createCharge({
+      orderNumber: order.orderNumber,
+      totalCents: order.totalCents,
+      currency: order.currency,
+      customerEmail: order.customer.email,
+      description: `Order ${order.orderNumber}`,
+    });
+    order.paymentRef = result.chargeId;
+    await order.save();
+    success(res, {
+      chargeId: result.chargeId,
+      checkoutUrl: result.checkoutUrl,
+    });
+  },
+);
 
 // ---- Test-only pages. They do not exist in production unless ALLOW_MOCK_PAYMENTS=true. ----
 if (mockEnabled()) {

@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Shop">
-  <rect width="64" height="64" rx="32" fill="#0a0e17"/>
-  <circle cx="32" cy="32" r="30" fill="none" stroke="#c9a227" stroke-width="2.5"/>
-  <path d="M20 27h24l-2.2 18a3 3 0 0 1-3 2.6H25.2a3 3 0 0 1-3-2.6L20 27Z" fill="#c9a227"/>
-  <path d="M26 29v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#f5efe6" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TCA shopping bag">
+  <circle cx="32" cy="32" r="32" fill="#07110b"/>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="#2eb84d" stroke-width="2"/>
+  <g transform="rotate(-6 32 38)">
+    <path d="M23 25v-3a9 9 0 0 1 18 0v3" fill="none" stroke="#f2f7f2" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M14 25h36l-3 28a4 4 0 0 1-4 3.6H21a4 4 0 0 1-4-3.6L14 25Z" fill="#2eb84d"/>
+    <text x="32" y="45" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="14" font-weight="900" fill="#07110b" letter-spacing="0.4">TCA</text>
+  </g>
+  <path d="M49 11l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#f2f7f2"/>
+  <path d="M12 16l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#4be06b"/>
 </svg>

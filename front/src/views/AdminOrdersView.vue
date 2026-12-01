@@ -71,14 +71,14 @@ onBeforeUnmount(() => clearTimeout(timer))
     <div v-if="!isAdmin" class="panel login">
       <h1>Admin</h1>
       <p class="muted">Please log in first.</p>
-      <RouterLink class="btn" to="/admin">Go to login</RouterLink>
+      <RouterLink class="btn btn-gold" to="/admin/login">Go to login</RouterLink>
     </div>
 
     <template v-else>
       <div class="panel-head">
         <h1>Orders</h1>
         <div class="row-actions">
-          <button class="btn btn-blue" type="button" :disabled="loading" @click="load">
+          <button class="btn btn-gold" type="button" :disabled="loading" @click="load">
             {{ loading ? 'Loading…' : 'Refresh' }}
           </button>
           <RouterLink class="btn btn-ghost" to="/admin">Products</RouterLink>

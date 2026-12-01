@@ -3,7 +3,7 @@ import { wholeNumber } from "./common.js";
 
 const LONG = "One of the fields is too long.";
 const field = (max: number) =>
-  z.string({ invalid_type_error: LONG }).trim().max(max, LONG).optional();
+  z.string({ error: LONG }).trim().max(max, LONG).optional();
 
 /** Every field is optional: what you do not send keeps its stored value. */
 export const settingsSchema = z.object({

@@ -8,7 +8,7 @@ const hero = computed(() => catalog.settings.home.hero)
 const words = computed(() => (hero.value.headline || catalog.settings.storeName || 'TCA Store').trim().split(/\s+/))
 const subline = computed(() => hero.value.subline || catalog.settings.tagline)
 // A photo uploaded in Page content wins; otherwise the default photo in /public is used.
-const image = computed(() => safeImageSrc(hero.value.image) || '/home.png')
+const image = computed(() => safeImageSrc(hero.value.image) || '/home.webp')
 
 const bg = ref<HTMLElement | null>(null)
 let raf = 0
@@ -33,7 +33,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="hero" aria-labelledby="hero-title">
-    <div ref="bg" class="hero-bg" aria-hidden="true"><img :src="image" alt="" fetchpriority="high" /></div>
+    <div ref="bg" class="hero-bg" aria-hidden="true"><img :src="image" alt="" fetchpriority="high" decoding="async" /></div>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="container hero-inner">
       <h1 id="hero-title">
@@ -54,3 +54,12 @@ onBeforeUnmount(() => {
     </div>
   </section>
 </template>
+
+<style scoped>
+/* Lifts the headline and buttons about 40 px above where they were.
+   Smaller top padding = higher; bigger top padding = lower. */
+.hero-inner {
+  padding-top: 50px;
+  padding-bottom: 72px;
+}
+</style>

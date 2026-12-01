@@ -17,7 +17,7 @@ export interface Schema<T> {
 
 export function emailSchema(message = "Please enter a valid email address.") {
   return z
-    .string({ invalid_type_error: message, required_error: message })
+    .string({ error: message })
     .trim()
     .toLowerCase()
     .min(1, message)
@@ -27,19 +27,19 @@ export function emailSchema(message = "Please enter a valid email address.") {
 
 export function requiredText(max: number, message: string) {
   return z
-    .string({ invalid_type_error: message, required_error: message })
+    .string({ error: message })
     .trim()
     .min(1, message)
     .max(max, message);
 }
 
 export function optionalText(max: number, message: string) {
-  return z.string({ invalid_type_error: message }).trim().max(max, message);
+  return z.string({ error: message }).trim().max(max, message);
 }
 
 export function wholeNumber(message: string, min: number, max: number) {
   return z
-    .number({ invalid_type_error: message, required_error: message })
+    .number({ error: message })
     .int(message)
     .min(min, message)
     .max(max, message);
@@ -47,12 +47,12 @@ export function wholeNumber(message: string, min: number, max: number) {
 
 export function objectIdString(message = "Invalid id.") {
   return z
-    .string({ invalid_type_error: message, required_error: message })
+    .string({ error: message })
     .refine(isObjectId, message);
 }
 
 const IMAGE_MESSAGE = "Image must be one uploaded through /api/admin/images.";
 export const uploadedImage = z
-  .string({ invalid_type_error: IMAGE_MESSAGE })
+  .string({ error: IMAGE_MESSAGE })
   .max(100, IMAGE_MESSAGE)
   .refine((v) => v === "" || imageIdFromUrl(v) !== null, IMAGE_MESSAGE);

@@ -10,8 +10,18 @@ import CookieBanner from '@/components/layout/CookieBanner.vue'
 import { catalog, refresh } from '@/data/catalogStore'
 
 const route = useRoute()
-// The home page is full-width (hero); every other page sits in a centred container.
-const isHome = computed(() => route.path === '/')
+// Full-bleed pages (home, auth split screens, order lookup) span the full viewport instead of a narrow container.
+const isFullBleed = computed(
+  () =>
+    route.path === '/' ||
+    route.path === '/login' ||
+    route.path === '/admin/login' ||
+    route.path === '/register' ||
+    route.path === '/verify-email' ||
+    route.path === '/forgot-password' ||
+    route.path === '/reset-password' ||
+    route.path.startsWith('/order'),
+)
 
 onMounted(() => {
   void refresh()
@@ -28,7 +38,7 @@ watchEffect(() => {
   <a class="skip" href="#main">Skip to content</a>
   <AnnouncementBar />
   <AppHeader />
-  <main id="main" :class="{ 'container page': !isHome }">
+  <main id="main" :class="{ 'container page': !isFullBleed }">
     <RouterView v-slot="{ Component, route: r }">
       <Transition name="page" mode="out-in">
         <component :is="Component" :key="r.path" />

@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { errorMessage } from '@/api/client'
+import AuthLayout from '@/components/layout/AuthLayout.vue'
 import { resendVerification, verifyWithCode, verifyWithToken } from '@/data/accountApi'
 import { pushToast } from '@/data/toast'
 
@@ -51,41 +52,43 @@ async function resend() {
 </script>
 
 <template>
-  <div class="panel login">
-    <h1>Confirm your email</h1>
+  <AuthLayout image="/register.jpg">
+    <div class="panel login">
+      <h1>Confirm your email</h1>
 
-    <p v-if="state === 'checking'" class="muted" aria-live="polite">Checking&hellip;</p>
+      <p v-if="state === 'checking'" class="muted" aria-live="polite">Checking&hellip;</p>
 
-    <template v-else-if="state === 'done'">
-      <p role="status">Your email is confirmed. You can log in now.</p>
-      <RouterLink class="btn btn-gold" :to="{ path: '/login', query: email ? { email } : {} }">Log in</RouterLink>
-    </template>
+      <template v-else-if="state === 'done'">
+        <p role="status">Your email is confirmed. You can log in now.</p>
+        <RouterLink class="btn btn-gold btn-block" :to="{ path: '/login', query: email ? { email } : {} }">Log in</RouterLink>
+      </template>
 
-    <form v-else novalidate @submit.prevent="submitCode">
-      <p v-if="sent" class="muted" role="status">
-        If this email can be used, we have sent you a link and a 6-digit code. Open the link, or type the code below.
-      </p>
-      <div class="field">
-        <label for="v-email">Email</label>
-        <input id="v-email" v-model="email" type="email" inputmode="email" autocomplete="email" maxlength="120" />
-      </div>
-      <div class="field">
-        <label for="v-code">6-digit code</label>
-        <input
-          id="v-code"
-          v-model="code"
-          type="text"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          pattern="[0-9]*"
-          maxlength="6"
-        />
-      </div>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <div class="row-actions">
-        <button class="btn btn-gold" type="submit" :disabled="code.length !== 6 || !email">Confirm</button>
-        <button class="btn btn-ghost" type="button" :disabled="!email" @click="resend">Send a new email</button>
-      </div>
-    </form>
-  </div>
+      <form v-else novalidate @submit.prevent="submitCode">
+        <p v-if="sent" class="muted" role="status">
+          If this email can be used, we have sent you a link and a 6-digit code. Open the link, or type the code below.
+        </p>
+        <div class="field">
+          <label for="v-email">Email</label>
+          <input id="v-email" v-model="email" type="email" inputmode="email" autocomplete="email" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="v-code">6-digit code</label>
+          <input
+            id="v-code"
+            v-model="code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]*"
+            maxlength="6"
+          />
+        </div>
+        <p v-if="error" class="error" role="alert">{{ error }}</p>
+        <div class="row-actions">
+          <button class="btn btn-gold" type="submit" :disabled="code.length !== 6 || !email">Confirm</button>
+          <button class="btn btn-ghost" type="button" :disabled="!email" @click="resend">Send a new email</button>
+        </div>
+      </form>
+    </div>
+  </AuthLayout>
 </template>

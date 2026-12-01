@@ -14,7 +14,8 @@
     "seed-admin": "tsx src/scripts/seedAdmin.ts"
   },
   "engines": {
-    "node": ">=20"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
+    "npm": ">=10.9.0"
   },
   "keywords": [],
   "author": "",
@@ -34,7 +35,7 @@
     "nodemailer": "^10.6.2",
     "sharp": "^0.35.5",
     "winston": "^3.19.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

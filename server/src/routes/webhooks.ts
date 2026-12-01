@@ -19,7 +19,14 @@ router.post(
     const signature = typeof header === "string" ? header : "";
     try {
       const event = getProvider().verifyWebhook(req.body as Buffer, signature);
-      const outcome = await applyPaymentResult(event.chargeId, event.status);
+      const outcome = await applyPaymentResult(event.chargeId, event.status, {
+        amountCents: event.amountCents,
+        currency: event.currency,
+      });
+      if (outcome === "mismatch") {
+        error(res, "Payment amount or currency mismatch", 400);
+        return;
+      }
       success(res, { received: true, outcome }); // always 2xx for a valid event, so providers do not retry
     } catch (e) {
       logger.warn("[webhook] rejected", {

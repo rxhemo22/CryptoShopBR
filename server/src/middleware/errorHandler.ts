@@ -17,6 +17,11 @@ export function errorHandler(
   res: Response,
   _next: NextFunction,
 ): void {
+  if (err instanceof SyntaxError && (err.status === 400 || err.statusCode === 400)) {
+    error(res, "Invalid JSON payload.", 400);
+    return;
+  }
+
   if (err instanceof multer.MulterError) {
     error(
       res,
