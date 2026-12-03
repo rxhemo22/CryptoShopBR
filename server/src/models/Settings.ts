@@ -8,6 +8,7 @@ export interface SettingsDto {
   contact: string;
   shippingCents: number;
   paymentInstructions: string;
+  ageGateEnabled: boolean;
   home: HomeContent;
 }
 
@@ -19,6 +20,7 @@ const settingsSchema = new Schema({
   contact: String,
   shippingCents: Number,
   paymentInstructions: String,
+  ageGateEnabled: Boolean,
   home: Schema.Types.Mixed,
 });
 
@@ -33,6 +35,7 @@ export async function getSettings(): Promise<SettingsDto> {
     contact: s?.contact ?? "",
     shippingCents: s?.shippingCents ?? 0,
     paymentInstructions: s?.paymentInstructions ?? "",
+    ageGateEnabled: s?.ageGateEnabled ?? true,
     home: normalizeHome(s?.home),
   };
 }

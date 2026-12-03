@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import CommandMenu from '@/components/CommandMenu.vue'
 import ToastHost from '@/components/ToastHost.vue'
+import AgeGate from '@/components/layout/AgeGate.vue'
 import AnnouncementBar from '@/components/layout/AnnouncementBar.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import CookieBanner from '@/components/layout/CookieBanner.vue'
@@ -49,4 +50,5 @@ watchEffect(() => {
   <CookieBanner />
   <CommandMenu />
   <ToastHost />
+  <AgeGate />
 </template>

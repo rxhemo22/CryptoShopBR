@@ -44,7 +44,7 @@ async function resend() {
 </script>
 
 <template>
-  <AuthLayout image="/login.jpg">
+  <AuthLayout image="/login.webp">
     <form class="panel login" novalidate @submit.prevent="submit">
       <div class="auth-head">
         <div class="auth-badge" aria-hidden="true">

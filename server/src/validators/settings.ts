@@ -22,6 +22,9 @@ export const settingsSchema = z.object({
     0,
     10_000_000,
   ).optional(),
+  ageGateEnabled: z
+    .boolean({ error: "Age gate must be true or false." })
+    .optional(),
   home: z.unknown().optional(), // checked by parseHome()
 });
 

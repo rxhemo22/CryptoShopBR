@@ -13,13 +13,13 @@ function money(cents: number, currency: string): string {
 }
 
 export function wrap(storeName: string, body: string): string {
-  return `<!doctype html><html><body style="margin:0;background:#0a0e17;padding:24px;font-family:Arial,Helvetica,sans-serif">
-<div style="max-width:600px;margin:auto;background:#0f1522;border:1px solid #2b3550;border-radius:12px;padding:28px;color:#f5efe6">
-<h2 style="margin:0 0 16px;color:#c9a227">${escapeHtml(storeName)}</h2>${body}</div></body></html>`;
+  return `<!doctype html><html><body style="margin:0;background:#07110b;padding:24px;font-family:Arial,Helvetica,sans-serif">
+<div style="max-width:600px;margin:auto;background:#0d1c13;border:1px solid #208c38;border-radius:12px;padding:28px;color:#f2f7f2">
+<h2 style="margin:0 0 16px;color:#2eb84d">${escapeHtml(storeName)}</h2>${body}</div></body></html>`;
 }
 
 function button(href: string, label: string): string {
-  return `<p style="margin:24px 0"><a href="${escapeHtml(href)}" style="display:inline-block;background:#c9a227;color:#15110a;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:bold">${escapeHtml(label)}</a></p>`;
+  return `<p style="margin:24px 0"><a href="${escapeHtml(href)}" style="display:inline-block;background:#2eb84d;color:#051208;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:bold">${escapeHtml(label)}</a></p>`;
 }
 
 export interface BuiltEmail {

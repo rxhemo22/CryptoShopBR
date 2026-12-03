@@ -155,6 +155,7 @@ async function submitSettings() {
     contact: s.contact.trim(),
     shippingCents,
     paymentInstructions: s.paymentInstructions.trim(),
+    ageGateEnabled: s.ageGateEnabled,
     home: catalog.settings.home, // the homepage text is edited on the "Page content" screen
   })
   pushToast(res.ok ? 'Settings saved' : res.error, res.ok ? 'ok' : 'err')
@@ -305,6 +306,10 @@ async function submitSettings() {
         <label for="s-pay">How to pay (shown on the order page)</label>
         <textarea id="s-pay" v-model="s.paymentInstructions" maxlength="1000"></textarea>
       </div>
+      <label class="check">
+        <input v-model="s.ageGateEnabled" type="checkbox" />
+        Show 18+ notice when visitors first open the site
+      </label>
       <button class="btn btn-gold" type="submit">Save settings</button>
     </form>
   </section>

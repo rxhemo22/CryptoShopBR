@@ -22,7 +22,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout image="/login.jpg">
+  <AuthLayout image="/login.webp">
     <div class="panel login">
       <h1>Forgot your password?</h1>
       <p v-if="state === 'done'" role="status">

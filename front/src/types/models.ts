@@ -34,6 +34,7 @@ export interface SiteSettings {
   contact: string
   shippingCents: number
   paymentInstructions: string
+  ageGateEnabled: boolean
   home: HomeContent
 }
 

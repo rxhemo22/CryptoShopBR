@@ -39,6 +39,7 @@ router.put("/", validateBody(settingsSchema), async (req, res) => {
       contact: b.contact ?? current.contact,
       shippingCents: b.shippingCents ?? current.shippingCents,
       paymentInstructions: b.paymentInstructions ?? current.paymentInstructions,
+      ageGateEnabled: b.ageGateEnabled ?? current.ageGateEnabled,
       home,
     }),
   );

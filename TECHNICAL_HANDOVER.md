@@ -8,7 +8,7 @@
 - **Frontend:**
   - `src/App.vue` & `src/router/index.ts` — App shell, full-bleed vs container routing, auth/admin route guards.
   - `src/components/layout/AuthLayout.vue` — Full-page split layout for Login, Admin Login, Register, Verify, Reset, and Order Tracking.
-  - `src/styles/{tokens,base,home,polish,theme}.css` — Cannabis/emerald design system with dark frame & light hemp shop zone.
+  - `src/styles/{tokens,base,home,polish,theme}.css` — Forest and emerald design system with dark frame & light shop zone.
 - **Backend:**
   - `src/app.ts` — Security middleware (`helmet`, `cors`, `csrfProtection`, `globalLimiter`, `requireAdmin` guard on `/api/admin`).
   - `src/validators/*.ts` — Zod 4 schemas for auth, orders, payments, products, discounts, settings, newsletter.

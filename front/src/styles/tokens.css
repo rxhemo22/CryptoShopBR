@@ -1,7 +1,7 @@
 :root {
     color-scheme: dark;
 
-    /* ---- Brand palette (Cannabis / Kush Emerald & Hemp Cream) ---- */
+    /* ---- Brand palette (Forest and Emerald & Hemp Cream) ---- */
     --navy: #07110b;
     --navy-2: #0d1c13;
     --navy-3: #14291c;
@@ -35,7 +35,7 @@
     --text: #f2f7f2;
     --muted: #b0c4b5;
 
-    /* ---- Accent (Cannabis Emerald / Kush Green) ---- */
+    /* ---- Accent (Forest and Emerald) ---- */
     --gold: #2eb84d;
     --gold-light: #4be06b;
     --gold-hi: #4be06b;

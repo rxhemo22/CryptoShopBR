@@ -100,6 +100,16 @@ describe("Zod 4 validation & oversized input protection", () => {
       body: { currency: "EURO", shippingCents: -1 },
     });
     expect(badSettings.status).toBe(400);
+
+    // ageGateEnabled defaults to true and can be toggled by admin
+    const initialSettings = await call("get", "/api/settings").expect(200);
+    expect(initialSettings.body.data.ageGateEnabled).toBe(true);
+
+    const updatedSettings = await call("put", "/api/admin/settings", {
+      token: adminToken,
+      body: { ageGateEnabled: false },
+    }).expect(200);
+    expect(updatedSettings.body.data.ageGateEnabled).toBe(false);
   });
 
   it("rejects invalid ObjectIds on admin routes", async () => {

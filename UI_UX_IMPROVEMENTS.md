@@ -1,6 +1,6 @@
 # UI/UX & Design Improvements — TCA Store
 
-1. **Cannabis / Kush Green Design System (`tokens.css`, `base.css`, `theme.css`, `home.css`, `polish.css`):**
+1. **Forest and Emerald Design System (`tokens.css`, `base.css`, `theme.css`, `home.css`, `polish.css`):**
    - Replaced navy/amber tokens with deep forest-obsidian dark surfaces (`#07110b`, `#0d1c13`, `#14291c`), hemp-sage light shop surfaces (`#eef3ed`, `#dfe9df`, `#fbfdfb`), and emerald accents (`#2eb84d`, `#4be06b`, `#156829` on light for WCAG AA contrast).
    - Eliminated remaining hardcoded navy/gold RGBA values across all stylesheets, `index.html`, and `favicon.svg`.
 
@@ -17,3 +17,4 @@
    - Added a stock-bounded quantity selector (`-`/`+`) and fallback image placeholder on `ProductDetailView.vue`.
    - Standardized all primary CTAs to `.btn-gold` (removing legacy `.btn-blue` usage).
    - Maintained `44px+` touch targets, visible `:focus-visible` outlines, semantic landmarks, and `prefers-reduced-motion` support.
+   - Added `AgeGate.vue` controlled by `ageGateEnabled` (`default: true`). **Legal note:** A click-through 18+ dialog is a notice, not age verification. This shop sells general goods only; if any age-restricted product is ever added, the owner must get UK legal advice and implement real age verification first.

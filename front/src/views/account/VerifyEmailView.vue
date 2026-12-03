@@ -52,7 +52,7 @@ async function resend() {
 </script>
 
 <template>
-  <AuthLayout image="/register.jpg">
+  <AuthLayout image="/register.webp">
     <div class="panel login">
       <h1>Confirm your email</h1>
 

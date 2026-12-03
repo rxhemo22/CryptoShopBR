@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
   contact: '',
   shippingCents: 0,
   paymentInstructions: '',
+  ageGateEnabled: true,
   home: DEFAULT_HOME,
 }
 

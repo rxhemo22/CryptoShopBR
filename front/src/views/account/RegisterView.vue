@@ -33,7 +33,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout image="/register.jpg">
+  <AuthLayout image="/register.webp">
     <form class="panel login" novalidate @submit.prevent="submit">
       <div class="auth-head">
         <div class="auth-badge" aria-hidden="true">

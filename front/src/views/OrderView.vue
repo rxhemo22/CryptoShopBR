@@ -64,7 +64,7 @@ async function cancel() {
 </script>
 
 <template>
-  <AuthLayout v-if="!order" image="/track.jpg">
+  <AuthLayout v-if="!order" image="/track.webp">
     <form class="panel login" @submit.prevent="find">
       <div class="auth-head">
         <div class="auth-badge" aria-hidden="true">

@@ -35,7 +35,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout image="/login.jpg">
+  <AuthLayout image="/login.webp">
     <div class="panel login">
       <h1>Choose a new password</h1>
       <template v-if="state === 'done'">
